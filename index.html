@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Co-Créateur d'Accords de Couple | Lidy Williams Coaching</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root { --gold: #D4AF37; --gold-light: #E8D48A; --gold-dark: #B8962E; --red: #E21D1B; --black: #1a1a1a; --white: #ffffff; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Lato', sans-serif; background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%); color: #333; line-height: 1.6; min-height: 100vh; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+        .header { background: linear-gradient(135deg, var(--black) 0%, #2a2a2a 100%); padding: 30px; text-align: center; border-radius: 20px 20px 0 0; border-bottom: 4px solid var(--gold); }
+        .logo { max-width: 350px; height: auto; margin: 0 auto 15px auto; display: block; }
+        .header h1 { font-family: 'Playfair Display', serif; font-size: 2.2rem; background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 10px; }
+        .header .subtitle { color: #fff; font-size: 1.1rem; opacity: 0.9; }
+        .main-content { background: #fff; padding: 40px; border-radius: 0 0 20px 20px; }
+        .progress-container { background: #f0f0f0; border-radius: 10px; margin-bottom: 20px; overflow: hidden; }
+        .progress-bar { background: linear-gradient(135deg, var(--gold-dark) 0%, var(--gold) 100%); height: 30px; transition: width 0.5s ease; width: 0%; display: flex; align-items: center; justify-content: center; color: var(--black); font-weight: 700; }
+        .progress-text { text-align: center; margin-top: 5px; font-size: 0.9em; color: #666; }
+        .save-indicator { position: fixed; top: 20px; right: 20px; background: #28a745; color: white; padding: 10px 20px; border-radius: 8px; opacity: 0; transition: opacity 0.3s; z-index: 1000; }
+        .save-indicator.show { opacity: 1; }
+        .badge-popup { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0); background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%); color: var(--black); padding: 40px; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); z-index: 2000; text-align: center; transition: transform 0.5s; }
+        .badge-popup.show { transform: translate(-50%, -50%) scale(1); }
+        .badge-icon { font-size: 80px; margin-bottom: 20px; }
+        .badges-container { display: flex; gap: 10px; flex-wrap: wrap; margin: 20px 0; }
+        .badge { background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%); color: var(--black); padding: 10px 20px; border-radius: 20px; font-size: 1.2em; display: flex; align-items: center; gap: 10px; }
+        .tooltip { position: relative; display: inline-block; cursor: help; color: #4a90e2; margin-left: 5px; }
+        .tooltiptext { visibility: hidden; width: 300px; background-color: #555; color: #fff; text-align: left; border-radius: 6px; padding: 10px; position: absolute; z-index: 1; bottom: 125%; left: 50%; margin-left: -150px; opacity: 0; transition: opacity 0.3s; font-size: 0.85em; line-height: 1.4; }
+        .tooltip:hover .tooltiptext { visibility: visible; opacity: 1; }
+        .char-counter { font-size: 0.85em; color: #999; float: right; margin-top: 5px; }
+        .char-counter.good { color: #28a745; }
+        .char-counter.warning { color: #ffc107; }
+        .char-counter.bad { color: #dc3545; }
+        .disclaimer-accordion { border: 2px solid; border-radius: 10px; margin-bottom: 15px; overflow: hidden; }
+        .disclaimer-accordion.medical { border-color: var(--gold); }
+        .disclaimer-accordion.violence { border-color: var(--red); }
+        .disclaimer-accordion.privacy { border-color: #4a90e2; }
+        .disclaimer-accordion.faq-accordion { border-color: var(--gold); }
+        .disclaimer-header { padding: 15px 20px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-weight: 600; transition: background 0.3s; }
+        .disclaimer-accordion.medical .disclaimer-header { background: linear-gradient(135deg, #fff9e6 0%, #fff5d6 100%); color: var(--gold-dark); }
+        .disclaimer-accordion.violence .disclaimer-header { background: linear-gradient(135deg, #ffe6e6 0%, #ffd6d6 100%); color: var(--red); }
+        .disclaimer-accordion.privacy .disclaimer-header { background: linear-gradient(135deg, #e6f3ff 0%, #d6ebff 100%); color: #4a90e2; }
+        .disclaimer-accordion.faq-accordion .disclaimer-header { background: linear-gradient(135deg, #fff9e6 0%, #fff5d6 100%); color: var(--gold-dark); }
+        .disclaimer-header:hover { opacity: 0.9; }
+        .disclaimer-icon { font-size: 1.2em; transition: transform 0.3s; }
+        .disclaimer-icon.open { transform: rotate(180deg); }
+        .disclaimer-content { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; padding: 0 20px; background: white !important; }
+        .disclaimer-content.open { max-height: 5000px; padding: 20px; background: white !important; }
+        .disclaimer-content p { margin-bottom: 10px; font-size: 0.95rem; line-height: 1.8; color: #333 !important; }
+        .disclaimer-content ul { margin-left: 20px; margin-top: 10px; }
+        .disclaimer-content ul li { margin-bottom: 5px; color: #333 !important; }
+        .disclaimer-content strong { color: #C0392B !important; }
+        .emergency-numbers { background: rgba(226, 29, 27, 0.1); padding: 15px; border-radius: 8px; margin-top: 15px; }
+        .emergency-numbers h5 { color: var(--red); margin-bottom: 10px; font-weight: 700; }
+        .emergency-numbers ul { color: #333 !important; }
+        .emergency-numbers li { color: #333 !important; }
+        .emergency-numbers strong { color: #C0392B !important; }
+        .faq-question { margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #e0e0e0; }
+        .faq-question:last-child { border-bottom: none; }
+        .faq-question h4 { color: var(--red); margin-bottom: 10px; }
+        .principles-box { background: linear-gradient(135deg, #fff9e6 0%, #fff5d6 100%); border: 2px solid var(--gold); border-radius: 15px; padding: 25px; margin-bottom: 30px; }
+        .principles-box h3 { color: var(--red); font-family: 'Playfair Display', serif; margin-bottom: 15px; }
+        .principles-box ul { list-style: none; }
+        .principles-box li { padding: 8px 0; padding-left: 25px; position: relative; }
+        .principles-box li::before { content: "✨"; position: absolute; left: 0; }
+        .templates-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; margin-top: 30px; }
+        .template-card { background: #fff; border: 2px solid #e0e0e0; border-radius: 15px; padding: 20px; cursor: pointer; transition: all 0.3s ease; }
+        .template-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(212,175,55,0.2); border-color: var(--gold); }
+        .template-number { display: inline-block; background: var(--gold); color: var(--black); width: 35px; height: 35px; border-radius: 50%; text-align: center; line-height: 35px; font-weight: 700; margin-bottom: 10px; font-size: 1.2em; }
+        .template-card h4 { font-family: 'Playfair Display', serif; color: var(--black); margin-bottom: 10px; font-size: 1.1rem; }
+        .template-card p { font-size: 0.9rem; color: #666; line-height: 1.5; }
+        .template-card .warning { color: var(--red); font-weight: 600; font-size: 0.85rem; margin-top: 10px; }
+        .form-section { display: none; }
+        .form-section.active { display: block; }
+        .form-group { margin-bottom: 20px; position: relative; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 8px; color: var(--black); }
+        .form-group input[type="text"], .form-group input[type="date"], .form-group textarea { width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 10px; font-family: 'Lato', sans-serif; font-size: 1rem; transition: border-color 0.3s; }
+        .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--gold); }
+        .form-group textarea { min-height: 120px; resize: vertical; }
+        h3 { font-family: 'Playfair Display', serif; color: var(--black); margin: 30px 0 20px; padding-bottom: 10px; border-bottom: 2px solid var(--gold); }
+        .btn { padding: 15px 30px; border: none; border-radius: 10px; font-family: 'Lato', sans-serif; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        .btn-primary { background: linear-gradient(135deg, var(--gold-dark) 0%, var(--gold) 100%); color: var(--black); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(212,175,55,0.4); }
+        .btn-secondary { background: var(--red); color: #fff; }
+        .btn-example { background: #e8f4f8; border: 2px solid #4a90e2; color: #2c5f8d; }
+        .btn-danger { background: #dc3545; color: white; }
+        .btn-back { background: #e0e0e0; color: #333; }
+        .button-group { display: flex; gap: 15px; margin-top: 30px; flex-wrap: wrap; }
+        .summary-section { display: none; }
+        .summary-section.active { display: block; }
+        .summary-content { background: #f9f9f9; border-radius: 15px; padding: 30px; }
+        .summary-item { padding: 10px 0; border-bottom: 1px solid #e0e0e0; }
+        .summary-item:last-child { border-bottom: none; }
+        .summary-label { font-weight: 600; color: var(--red); }
+        .quality-score { background: linear-gradient(135deg, #e8f4f8 0%, #d6ebff 100%); border: 2px solid #4a90e2; border-radius: 15px; padding: 20px; margin-bottom: 30px; }
+        .score-number { font-size: 3em; font-weight: 700; color: var(--gold); text-align: center; }
+        .score-details { margin-top: 10px; }
+        .score-item { padding: 5px 0; color: #2c5f8d; }
+        @media (max-width: 768px) { .header h1 { font-size: 1.6rem; } .templates-grid { grid-template-columns: 1fr; } .button-group { flex-direction: column; } }
+        @media print { body { background: #fff; } .btn, .button-group, .disclaimer-accordion, .progress-container, .quality-score { display: none; } }
+    </style>
+</head>
+<body>
+    <div id="saveIndicator" class="save-indicator">✓ Sauvegardé</div>
+    <div id="badgePopup" class="badge-popup">
+        <div class="badge-icon" id="badgeIcon"></div>
+        <h2 id="badgeTitle"></h2>
+        <p id="badgeDesc"></p>
+        <button class="btn btn-primary" onclick="closeBadgePopup()">Génial! 🎉</button>
+    </div>
+
+    <div class="container">
+        <header class="header">
+            <img src="
+data:image/png;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAFhAsMDASIAAhEBAxEB/8QAHQABAAIBBQEAAAAAAAAAAAAAAAYHCAECAwQFCf/EAF4QAAEDAwEDBgkHBggKCAUFAAEAAgMEBREGBxIhCBMxQVFxFCI2N2GBkbGyMnN0obPB0RUWI0JygjNSYnWSk9LhFyQ0OENTVVaU8BglZYOiwuLxKDVERlRFV2SVw//EABwBAQACAwEBAQAAAAAAAAAAAAAEBQIDBgEIB//EAEMRAAIBAgIFCAgEBAUEAwAAAAABAgMEBRESITFRcQYTMjNBYXKxFCI1gZGhwdEHUrLwFTSS4RYjQlOCF2Ki8UNEwv/aAAwDAQACEQMRAD8AwyREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREARWJpDRdpu1hgrql9UJZM5DHgDge5ev/AIOrD/rK3+tH4KBPEqEJOL2o6215FYnc0Y1oKOUkmte/XuKkRWPqnRNotlgq66nkqTLC0Foc8EdIHHgq4Ui3uIV46UNhTYthFxhVZUbjLNrPU89WtfQIiLeVYREQBERAERexo220931FT0FUZBDIHl24cO4NJ4exYzkoRcnsRut6E7itGjDbJpLi9R46K2v8HVh/1tb/AFg/BDs5sXVLWf1g/BV/8Vt+867/AAFi26P9X9ipUXsayttPaNQT0FKXmKMNwXnJ4tB+9eOrCE1OKktjOSubedtWnRnti2nxWoIik+zm0UN5vM9NXsc+NlOXgB2OO80feV5VqKnBzlsRssbOpe3ELenlpSeSz2EYRXJ+YenP/wAaX+tKfmJpz/8AGl/rSq7+LUNz+B13/T/FN8fi/sU2is24WfQlBWSUdWXRzR43mmbtAI6+whdaSm2ds4uldx6N2Un3ZW9Xqks1CWXAq6nJmdObhO4pJrU/X/sV2isI0+zoNDjLJg9jzn2LfFQ7PKjxGVj4ye1xB+sFe+mLthL4GK5OTbyjcUn/AM/7FdIrOZoTT9dG4266Pd6Q4PI9QXlXHZzcYWudR1MVQB0NI3SfavI39BvJvJ957X5J4pShpxp6cd8Wn5ayDIu7c7VcLa/craWSLsJHA+tdJTE01mjnqlOdOTjNZNdjCIi9MAiIgCL2NIWuK8XyKgme5jHtcct6sDKl1bs0IaTSXHLuoPbwwo9W6pUpKM3ky4scAv7+g69tT0op5bVt27CuUXo3yy3CzT81WwloPyXji13rXnLfGSks0VdWlOjN06iaa2p7QiIvTWEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQF0bNvJCk73e9SNRzZt5IUn73vUjXHXXXT4s+jMC9mUPBHyR4O0DyQuH7A+IKkld20DyPuPzY+IKkVeYR1L4/RH5h+IftKHgXnIIiK1OCCIiAIiIApJsz8tKLuk+zco2pLsy8tKLuk+zctFz1M+DLPBfaVv44/qRcyIi44+jymdpnljV9zPhCjSku0zyxq+5nwBRpdja9TDgvI+csc9pXHjl5sKa7HvKOp+iO+NqhSmux7yjqPop+Nq1338vPgSeS/teh4i1kRFyR9CFM7TPLSu7o/s2qNKSbS/LOu7o/gao2uxtuphwXkfOGN+0rjxy/UwiIt5WHNS1VTSyCSmnkhe05BY4jCnWldoE0bm017/SR9DZ2jxm/tdo+tV+i01renWWU0WWG4vd4bUU7ebXd2PijIMijuNGCWx1EEg6xvAqE6p2fwTNfVWUiGTpMDj4jv2T1d3Qo5oTVMtmqRS1LnPoZDxHTuHtCt+N7JI2yRuDmOGWkdBC5+pGtYVPVer5H63Y1cN5V2j56C01qe9Penu/bMfK2lqKOodBVQvikacFrhgrhV4ar05SX6kLZBzdQ0Hm5R1H09qpq7W+qtdfLRVcZZLGcegjqI7Qrq0vIXK1anuPzXlDybr4NU1+tTeyX0e5+Z1ERFMOcO5Z7lVWmvbW0bmtmaCAXNyOIweC9k651NvEi4NHo5ln4KNItc6NObzlFMmW+I3dtDQo1ZRW5NryLN0/XVGs7BX0FzijdLE3MUrW4O90j6+zqVZuGHEdhVtbM6D8nabfWTgsdOTId7qaPcqmlO9K93a4lRLSS52pCHRTX9zoeUNKr6DZ17h51Jxlm3tazWjn7mbURFPOSCIiA1aC44aCT6Fq5j2jLmOA9IU32S2uOprqiunibJHE3caHDIyV7m1RlLTadYyKGGN8kowWtAOOxQp3qjXVFLM6e35M1KmFSxKVRRSzyWW3LV82VUiIppzAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAXTs38j6P973lSJR3Zv5H0f73vKkS46666fFn0ZgPs238EfJHha/8jrj82PiCpFXdtA8j7j82PiCpFXmEdS+P0R+YfiH7Sh4F5yCIitTggiIgCIiAKS7MvLSi7pPs3KNKS7M/LSi7pPs3LRc9TPgyzwT2lb+OP6kXMiIuOPo8prab5ZVf7LPgCjKk203yyq/2WfAFGV2Nr1MOC8j5xxz2lceOXmwprse8pKj6I742qFKa7H/KSo+iO+Jq1338vPgSuS/teh4i1kRFyR9CFMbS/LOt7o/s2qNqSbS/LSu/7v7Nqja7G26mHBeR84Y37SuPHL9TCIi3lYEREAVn7Kb66pgdaKl4MkTd6EnpLc8R6lWC71ir5LZd6auj6YpASO0dY9YUa7oKvSce3sLnAMUlhd9Cutmx8Ht+5fqjmu9PR3u2F0bQKuEZjd2jsUgglZPAyaM7zHtDmntBW9crSqSozUo6mj98vbOhiNtKjVWcZL/019DHaRjo5HMe0tc04IPUtqmm1SzChujLhCzENT8rHQH9aha66jVVWCmu0+eMSsKmH3U7apti/iux+9Benpi2vu17pqJvQ92XnsaOJK8xWlsms3g1BJdpmfpagbseepno7ytd3X5ik5dvYTeT2FvE7+FB9HbLgtvx2e89jW1VHadJzsi3WZZzEY9BGOHqVKqc7Wrrz9yitsbv0cA3n4PS4qDLTh1J06Ob2vWWXLPEI3eIunT6NNaK+vz1e4IiKeckFqASQAMk9AWi9rRdtFyv0LJB+ghBmmPUGt4/3LGc1CLk+w321vO5rRow2yaXxLU0JbRbdOU0ZBEkg5x+fSontjqsz0VGOIDTIfcp1YKl9Zbm1bvkyuLo29jM4HuVU7TKvwrVc7AfFga2Idmek+9UNipVLtzfZmfrHKmdOz5P06FLZLRS70tefvy+ZGURF0B+QBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREBdOzfyPo/3veVIlHdm/kfR/ve8qRLjrrrp8WfRmA+zbfwR8keFtA8j7j82PiCpFXdtA8j7j82PiCpFXmEdS+P0R+YfiH7Sh4F5yCIitTggiIgCIiAKSbM/LSi7pPgco2pJsz8tKLuk+By0XPUz4Ms8F9o2/jj+pFzoiLjj6PKa2m+WVZ3M+AKMqS7TPLGr7mfAFGl2Nr1EOC8j5xxz2lceOXmwprsf8pKj6K74mqFKa7H/KSo+iu+Jq1338vPgSuS/teh4i1kRFyR9CFMbS/LOt7o/s2qNqSbS/LOu7o/gao2uxtuphwXkfOGN+0rjxy/UwiIt5WBERAEREBdGzeuNbpanDnZfATGe3hx+9SNV7sbqCYK2mLs4cHhvYrCXJX1PQuJJH0FyWunc4TRm9qWXweX0PC17bRctM1MYbmSIc7F3jq9nvVIrIp7Q9jmnoIwVQV8pTRXirpcAc3K4ADqHV9StMHqtxlB9ms4b8RLJRrUrmK6Safu1rzZts9E+4XOno4xkyvA9SvCsmgslhklwBFTQ8AOvAwB61XOySi5++yVbh4sEfA+k/8/Uvd2v3Aw2mntzDxqH77/2W/wB+PYvL3OvcworYtv74HvJlRwvBbjEn0nqj7tS/8nr4FaV9VLW1s1XMcySvLjxXAiK6SyPzaUnJtvawiIh4FN7fB+RdINaWEV95kDGgDxmxdf8Az6fQvD0bafyreGCQYpof0kzj0BoUittT+cW0WB7B/itJnmwOAaxvR7Tj2qHcVNej2LW/ojosHtWoqp/qqPQh79Upe5PLi+4sWkjjoLZFESGsgiAJ9AHFULcql1bcKirfnemkc/j6TlXNr2t8B0tWPBw+RvNN/e4e7KpFQsIh6sqj7WdJ+IVylVoWkdkY5/HUvkvmERFcn5yEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQF07N/I+j/AHveVIlHdm/kfR/ve8qRLjrrrp8WfRmA+zbfwR8keFtA8j7j82PiCpFXdtA8j7j82PiCpFXmEdS+P0R+YfiH7Sh4F5yCIitTggiIgCIiAKSbM/LSi7pPgco2pJsz8tKLuk+By0XPUz4Ms8F9o2/jj+pFzoiLjj6PKZ2meWNZ3M+EKNKS7TPLGs7mfCFGl2Nr1MOC8j5yxz2lceOXmwprse8pKj6K74mqFKa7HvKSo+iu+Jq1338vPgSeS/teh4i1kRFyR9CFMbS/LOu7o/gao2pJtL8s67uj+Bqja7G26mHBeR84Y37SuPHL9TCIi3lYEREAREQE42Pv3b1Usz8qHo7eKtNVJsmz+czsdHMuVtrmsVWVf3I/bOQMm8JyfZJ/QKlto0LYdW1e6Pl4ee8hXSqe2p4/O2XH+qZ7llhDarNdxo/EKCeGwe6a8mSTY5CG22uqOt0gb7Bn71HdqdWajVL4sndgjawe8/WSpNsdlabPVwg+M2cOI9BH9yhGuXOdqmv3+qUgd2VNoRzvpt7vsczitXQ5L2sIbJPX/wCX1PEREVscAFvijfLK2KNpe9xw1oHElbFNtO0MOnLWdRXRgNQ5uKOA9JJ6ytVWrzcc+3sROw+yd3V0W8orXKXYlv8Asu16jW8PbpXTbLPC8flKrAfVOafkDsXp7HKDdhrLk9vF5EMZI6hxOPXj2Kvq6qqbjXyVM7jJNM/J7z1BXZpOgbbNPUlNjdIjDn956VW3zdG30XrcnrO35KwjiOL89GOVKjH1Vu7Fn3vW33kQ2w1/+SW5ru2R493/AD6VXK9rW1wFx1HVTtOWNduNPaBwXiqdaUuaoxicpyhv/T8Sq1lszyXBakERFJKUIiIAiIgCIAScBe7Y9J3q7br4aUxQn/SzeK31dZ9SwnUjBZyeSJFta1rqfN0YOT3JZnhIrLo9ndup2B9zuTnHrDcMb7TxXY/IOgoP0clbS73XvVgz71DeI0c8o5vgjo4cjsQyzquFPulJJ/LMqxFaj9D6Zr4ybfWOaep0cwePrUW1BoW7W0OmpgK2nHXGPGHePwys6d9RqPRzyffqI17yWxG0p87oacd8Xmvv8iKItXNc1xa4EEdRQAk4AJKmHOmiKUab0VdbsWzTMNHSnjvyDxnD0D7zwUsdTaN0pGG1JZUVQ6iOckd6ugevCiVbyEHox9aW5HQ2XJu6uKfP1mqVP809XwW1lYtpql3yaeU9zCtkkUsYBkiewHoLmkKyH7R6CJ27TWh5Z2l4b9QC5Ydc6brfEuFtdFnrMYeB6+n2Ba/Sbha3S1cSUsFwmb0YXyz74tL4lXorSm0rpa/wc/aKpkTyOmFwwO9p4qEaj0xdLI8moi5ynJ8WaPi09/YVto3dOq9HY9z2kHEOT15ZQ55pTp/mi81/Y8RERSiiCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAunZv5H0f73vKkSjuzfyPo/3veVIlx1110+LPozAfZtv4I+SPC2geR9x+bHxBUiru2geR9x+bHxBUirzCOpfH7H5h+IftKHgXnIIiK1OCCIiAIiIApJsz8tKLuk+ByjakuzPy0ou6T7Ny0XPUz4Ms8F9o2/jj+pFzIiLjj6PKZ2meWNZ3M+EKNKS7TPLGs7mfCFGl2Nr1MOC8j5xxz2lceOXmwppsf8pKj6K74mqFqabH/KSo+iu+Jqwvv5efAlcl/a9DxFroiLkT6EKY2l+Wdd3R/A1RtSTaX5Z13dH8DVG12Nt1MOC8j5wxv2lceOX6mERFvKwIiIAiIgJxsfZvXqpdj5MQ4+tWmq92OU5ENbUluASGgqwly+JyzuX3H7pyHo83hEG1tbfzy+gVK7RJhNqyrx+oQw94CumRwYxz3HAaCSqAvNUa261VUXb3OSkg+jPD6sKTg8PXlLu8ym/EW4UbajR7W2/gsvqSHZleI7ZenQVDwyGpbukk4AI6F2dqtplp7v8AlONpdT1AGXAcGu7PX0+tQpSmyazq6Wj/ACfcqeO5UeN3dl+UB2Z6x6FZ1KMo1eep8Gt5w9niVCth7w67bST0oSyz0X2prbk+4iy3xRyTSNjiY573HAa0ZJUqdcNDSuMj7LXRnpLWS4B+tav1XQUEZZp6yQ0jyMc/L47/AK8+9bHWm9UYPPvyIiw62g9Krcx0f+1Sb+DSXxaOa1WKjsEDbtqNzecHGGkzkuPpUd1Deaq9V7qmodhvQxg6GhdWvraqvqXVFZO+aV3S5xyuusqdJp6c3m/Lgaru/jKn6Pbx0aa198nvk/JbF8z3tB2z8p6jp43NzHGecfw6grW1hcPyVpyqqQcODNyP9o8AvA2S2vwe0yXGRv6Sodhmepo6/b7l5O1+6c7V09pjd4sI5yXB6XEcB6hn2qprP0m8UFsj+39jvcNX8D5OTuZap1dnv1R+XrEBcS5xcSSScklaIivD8vCIiAIiIAvRsdmrrzVcxRRF2PlPPyWj0lerpDSVZe5WzSh0FEDl0hHFw/kqXXzUNq0pRfkuzQxvqAMYHENPWXHrKh1rpqXN0lnL5LidJhuBxlR9Mv5c3R7PzS7or6mlBp7T+lqVtbeJWT1H6u/jGfQ3rK8i/wC0OqlLobTEII+gSOHjd6htyuFZcqp1TWzvmkd1k8B6AOoLqrGnZpvTrPSl8vgbLvlJOEHb4dHmafd0n3uW397Ts11fW1z9+rqpZj0+O7I9i6yIpqSWpHMznKb0pPNnJTzTU8olglfE8dDmOIKmWnNfV1I5sVzHhUXRv/rD8VCUWurQp1VlNZkyxxO6sJ6dvNxfyfFbGW0+o0RqAc9UGmZKflF55t3rPAZW1tRoewjnIfBpJBxG7+kdw7D0Kp0UP+HrZpvLdmdC+V03/mejU+c/No/PiTbUmvqysD6e2N8GiPDnP1iPR2KFvc57y97i5xOSSckraimUqMKSygsjnr/ErrEKnOXE3J/JcFsQREW0gnNSVNRSTtnppnxSN6HNOCrA01ryKePwG/RtLXDdMuMhw6MEf8/cq5Raa1vTrLKSLPDcXusNnpUJau1PWnxRYerdFRTQm52DcfG4bxiYcg/s/gq9c1zXFrgQ4HBB6QVJdHasq7JMIZi6eiccOYTxZ6WqUaw01SX2j/LlkLHTObvPa3okGPi96iwqzt5KFbWux/cu7mwtsYpSusPjo1I65U/Nx7u4rFFuexzHlj2lrmnBB6ltVgciEREAREQBERAEREAREQBERAEREBPNiNusF51a60X6kbUNqISYCXEYe3jjh05GfYrz/wAFOhv9it/rD+Kxj0tdJLJqO33aLO9SztkIHW0HiPWMhZoU00dRTxVETg6OVoewjrBGQVVX8qlOScZNJk60jCaaa1kEr9kui5KOZtPaRHKWHccJHcHdSxeuFLJRV89HMCJIZHMcCMcQcLOBYt8oCy/krX09Qxm7DXNE7cDr6HfWEw+4lKThN5i6pRilKKK8REVqQQiIgCIiAujZt5IUn73vUjUc2beSFJ+971I1x1110+LPozAfZtv4I+SPC2geR9x+bHxBUiru2geR9x+bHxBUirzCOpfH6I/MPxD9pQ8C85BERWpwQREQBERAFJdmXlpRd0n2blGlJNmflpRd0nwOWi56mfBlngntK38cf1IudERccfR5TO0zyxq+5nwhRpSXaZ5Y1fcz4Qo0uxtephwXkfOOOe0rjxy82FNdj/lJUfRXfE1QpTXY/wCUlR9Fd8TVrvv5efAlcl/a9DxFrIiLkj6EKY2l+Wdd3R/A1RtSTaX5Z13dH8DVG12Nt1MOC8j5wxv2lceOX6mERFvKwIiIAt8UckrwyNjnuJwA0ZJXv2PTL6ilFxuk7aCgzwfJwc/uC9i1Xal/KdNaNMUTYXSODXVcjd6THWR2cMqPO4Sz0Vnlt3L3lxa4TKbg68tBSyyWWcpZ7Mo7u9tImGz23Pt2m4Y5YnRTSEvex/AjKkK0aMNAzlark6tR1Kjm9r1n7/Y2kbO3p0IbIpI8fV91pLRZnzVcbpWSnmtxjsOdkdvVgKuXX3ShxjTBOOj9MB7gt21C8i43gUcMgdBS5bw639Z+5RBdBY2ajRTlnm+9o/IeVHKOdbEJQoqLjDUs4xlr7dbT7fIlrb1pEgh+m3tB7Js4+pGzaDn4OpblSOP62d4D09P3KJIpvo67G172c4sYqN+vThL/AIRXkkS9mmLHcB/1RqOEv6o6hm64+73LzrnpG+0Dd91Jz8X+sgdvj6uP1LwV6tq1DeLaQKWtkDB+o47zfYVi4Vo9GWfH7r7GaucOr6q1Fwe+D/8AzLP5NHmPY5jt17S09hGF2bPQy3O5QUMPy5XYz2DrPsUug1XZ7q3mtQWtm87hz0Q4hSfRunbTR1Bu1tnfPFKzEe+OLR1/d9S01rx0oNzjk/iviWWGcm4Yhcwjb1ozhnr7JJducX8NTZ7znU1nsw4BkFLFgD0AY9pwqMu9bLcblPWzOJdK8u7lZO1iuqorXHQwQymOU5lkDTugDqz1Kq1pwqjlB1XtkWXLzEecuYWVPVCmvn/ZfUIiK1OCCIu/Z7RcLtOIaGnfIc4LseK3vK8clFZs2UqU6s1Cmm2+xbTogEkAAknoAU50XomSo3LjeAYaceMyJ3S/0nsC9yyaWtOm6U3G7zRyys47zh4rT2AdZUZ1lrOouhdSUBdBR9BPQ5/f2BV8ridw9Chs7ZfY66jhNrg1NXOKa57Y015y3L99x6esdaRxROtVhO4xo3HTN4Dub+Kr1znPcXOcXOJySTxK0RS6FCFGOjE5/E8VuMSrc5WezYlsS3JBERbitCIiAIiIAiIgCIiAIiIAiIgCkWjdTVFiqt1+9JSPPjx56PSFHUWFSnGpFxks0yRa3VW0qxrUZZSWxll6x03TX2hF9sW46R7d97G8OcH3OVbPa5jyx7S1wOCCMEFe/o3U1TYavdcTJRvP6SM9XpCleq9O0moqIXqxOY6YjL2N/X9HeoUKkraSp1Oj2P6M6W5tKWN0nd2ayrLXOC7f+6P1X7dZot0sb4pHRyMcx7ThzXDBBW1WByQREQBERAEREAREQBERAEREAWV2w+8i8bPKDedvS0gNM/8Ad+T9WFiirn5MF6MN2uFjkf4tRGJowT+s3gfqKh31PTot7tZItZ6NRd5kAqn5S1kFbpKnvEbcy0EuHH+Q7hx9eParYXm6otcV607X2qYAtqqd0eewkcCO48VS0KnN1IyLGrDSg0YVIuSqgkpqmWmmbuyxPLHjsIOCuNdMUwREQBERAXRs28kKT973qRqObNvJCk/e96ka46666fFn0ZgPs238EfJHha/8j7j82PiCpFXdr/yPuPzY+IKkVeYR1L4/RH5h+IftKHgXnIIiK1OCCIiAIiIApJsz8tKLuk+ByjakmzPyzou6T4HLTc9TPg/Is8E9pW/jj+pFzoiLjT6PKZ2meWNX3M+EKNKS7TPLGs7mfAFGl2Nr1MOC8j5xxz2lceOXmwprsf8AKSo+iu+JqhSmmx/ykqPorviatd9/Lz4Erkv7XoeItdERckfQhTG0vyzru6P7Nqjakm0vyzru6P4GqNrsbbqYcF5HzhjXtG48cv1MIiLeVgUusNoorXbhfr6zeZ001MemQ9RPoXS0Paoq+4Pq63xaGibz0xPQcdAXT1PeJbzc31DgWQt8WGPqa0dCjzbqS5tbO37FxawhaUFd1VnJ6oJ7NW2T3pbEu18DZf71W3mrM1TIebHCOIcGsHYAp3sosTqeJ94qWYfI3dhBHEN6z7lFtDaamvlcJJWllFEf0j/4x/ihXJBEyGFsMbQ1jAAAPQq3ErmNOHMU/luOy5GYNWvLn+J3WbS2Z9r38F2d/A3qMbQNRMs1tdTwPHhk7cMA6Wjt/BdvVmpKSxUZLnNkqXD9HEOOfSfQqauldU3KukrKqQvlkOSSej0KNh9i6klUmvV8y75XcqIWVJ2ls86r2v8AKvv/AOzrOcXOLnEkk5JK0RF0Z+NBERAEREB37BbpbtdoKGIcZHeMewdZV3TSUlksznuIZT00fAdGewd/4qObMrB+TbcbhUsxU1I4A9LWdnoz0rwdql/8JqRaKZ+YojmUg8HO7PUqSvJ3lwqUX6q2n6fhNOHJvCJX9Zf51Tory+7+BxUO0OvZO8V1NFU07nEgAYc0Hq9S9MVeg780uqKdlFOek/wZye7gfYq1RT5WVPPOGcX3ajkqXKe9y0bjRqx3TSfz2lkP0HY6o5t97LQeolrz3dS2jZmwDefeCG9vMj+0q8jlkjzzcj2Z6d04yt5qqkjBqJiP2ysXb3C2VfkjasWwmWupYrPunJL4FlU2k9JWwc7cK5tSWcSHygN/ojj9aXPXVotkBpbLSMkLRhu4N2Mfiqxe98jt573Od2k5K2rxWKk86snLyM/8Uzt4OFhRjRz7Us5fFnoXq83G8VHPV9Q6Q/qsHBre4Lz0Xs2XTV1u0AqKeKNlPnd56V4a3Pv+pTM4Uo7kjn4xuL6s8k5zfvZ4yKVjT2n6I/8AWupYi4fKjpWF5Hozx9y5G1mhqM/obdX1rh1yEBp+v7lqdwn0Yt+77k1YPOPXVIQ4yTfwjmyIIpmzV1lp2ltJpanYD0l0uc/+Fb267jZwjsNC0fs5XnO1eyn80ZrD7BdK7XuhJ+aRCUU3OvIX8JdP0Tx2AAfch1VpmqI8O0wG44b0bmuI7sgLznqq2038UZPDbCXV3az74yX0ZCEU3bDs+rz4lRVUD3dT88PeFyDRVlq2h1u1LC4fyg13q4EJ6ZBdJNcUz1cnrmp1E4T8M4+TaZBEU7GzmYn/AOdUu727h/Fc7NE2K3jnbvfmOa08WtIYD9ZKx9Oodjz9zNi5LYntnBRW9yil5lfNa5zg1oJJ4AAcSvYtmmL3cAHQULw0jIc/xQpRJqHSdkaY7NbRWSjhzrxge08T7PWvBu2s77X+L4T4PH1MhG6Pb0leqrWqdCOS7/sYyscNtP5ivpy3U1q/qer4JnqU+z2rABrLjSQZ/V3uI+5cw2dF4IhvFNI7qAChLquqc5znVMxLunxzxWgqqkYxUTcOjxyjpXD/APk+R7G/wmOr0Rtd83n8lkSeu0BfacnmmxVDR1sd+PFR+ttVyojiqopou9q7VBqW90Tsw3CbH8VxyPYpDRbRawN3LjQQVbOvHik/d9S8zuobUpL4MzVPA7nZOdJ96Ul8smQdFYf5d0NdP8vtj6V54F3N5A9beP1LjNr2fTN3orq6MHtkI94Xqu2tUoNe7MxlgEZa6NzTkvFov4PIgC9fTV/rrFViamfvRn+EicfFcPuK96sptA0sD92sqquUDxWx73E9+MKFnGeHQtsZRrxacXl3ogVaVbDKsZ06sdLbnCWeXHIs2ppdP62p/CKWRtJct0ZB4EnsI6+9Qe+6eudnlc2qp382OiRoy0hebBNLBIJIZHRvHQ5pwVLLRry4U8Qp7jAy4Q4x4/B2O/8AFaI0qtDVT9aO57VwZaTvrDFNd4uaq/nis0/FHf3oh6KR6quWnrhTRyWy3TUtWXZkzgNx6jxOVHFKpyco5tZFDdUI0KrhGamt6zy+eQREWZHCIiAIiIAiIgCIiAKQbO7w6x6zttwDy1jZg2Tj0tJwc+jr9Sj6LySTWTPU8nmZyxvbJG17TlrhkFblFNkt6/LugLZWucHTNj5mb9pnin3Z9ala5ecHCTi+wuoyUkmjFbbxZPyPtBqpI2bsNaBUM4YGT8rHr4+tQFZFcpmyeF6cpLxEzMlHJuvIHHcd9wKx1XQWlTnKSZVV4aNRhERSTSEREBdGzbyQpP3vepGoRobUVloNM0tNVV8UUzd7eYc5GT+C9sau07/tSH61ylzb1XWk1F7WfvmC4tY08PoQnWimoxzWa3I01/5H3H5sfEFSKuS76g0tc7dNQVF2YIpm7riw4IGQez0KMttGz4f/AKzUHvkH9lWNhVdvTcZxe3ccdyus4YreRrW9anko5a5pa82/qQFFYLbZs8HTc5T3yf3LkFBs7H/1xPfIfwU702P5ZfA5dcm6v+/S/rRXSKx20WzkdNUD3yuW9tLs3b0yRO75pPxXnpy/JL4Ga5MTf/2aX9f9itUXo6jbb2Xidtr3fBN79HhxIx3lecpieazOcq0+bm4Z55PLNbPcFJNmflnRd0nwOUbXu6DrKag1TSVVXKIoWb+849WWkD61quE3SkluZOwicaeIUJyeSU45/FF3IvC/O/Tv+04vrT88NOZ/+ZxfWuU9GrflZ+/fxrD/APfh/UittpnljWdzPhCjS97XtXTV2p6mqpJmzQvDd1w6DhoC8FdXbJqjFPcj8CxicamIV5weac5ZP3sKa7HvKSo+iO+JqhSluyyspaG/TzVc7IWGmLQ55695v4LC8i5UJJbiTybqQp4pQnN5JS2vYW8i8v8AOGyf7Rg9q1OobJ/tKD2rlfR6v5Wfu/8AFbH/AHo/1IqvaZ5aV3dH9m1RtWhfLZpG73SW4VN5e2SQNyGPAHAY629gC6P5s6K/21N/WD+yuioXcYU4xcXqS7GfjuJ4BWuLyrVhVp5SlJr147G2yvUVh/mzor/bc39YP7K1jsugYHgSXV8rjw3XS/g0Lb6bD8r+BCXJm47atNf80efc2G06Ao6GMEVFyk35AB4xAxw9pHsWmlNDVte9lRcmOpqbgdwjxn/gppe77YbHJTMqYt+UQ5hIj3iG+g+lRq57SZXNLbdQCM9T5TnHqH4qHCrc1I5Uo5Zt62dLdWGDWdxF39fS5tRShFblrzfe832bSwKeGjtlC2KMRU9PE3rOAPTx9uVDdVa+gp2vprPiaXoMxHit6uA61ALxe7pdpN+urJJB1Mzho7gOC85ZUMLjGWnVeb/fxI2K8uqtWnzFhDm4bM+3Lu7F8/cc1bVT1lS+oqZXSSvOS4rhRFbJZHAyk5PNvNhERDwIiIApds40866XDw2oYfBYCCOxzuxeTpWw1N9uAgiBZC3jLJjg0fircqp7dpewgANjhgZusb1vP3nPWq6+unBc1T6TOy5LYFC5k7671UaevX2tfRdvwOnrq/xWK0lkTh4XMCyFg6h1u7gqZle+WR0kji57jlxPSSu7frpUXi5y1tQ4kuOGjqa3qAXQW6ztVb08u17Su5SY5LF7rTWqEdUV3b+LCIilnPBERATW33HSFya2C42w0Um6G89G7guW66BdJB4XYqtlXEeIYTx7gVBV6Vjvdys1QJaGocwZ8aM8WO7wok6FSL0qUvc9aOgt8UtK0VSvqKa/NFKMl8NT96OlV009JO6CphfDK3pa8YIWnPz8zzHPSc1nO5vHd9is2kuVg1pSNpLjEynrgBunoOf5J7PQoXqrTNdYZ/0redp3HxJmjge/sKUblTloTWjLd9jHEMFlQpek2s+cov8A1Lau6S7DwkRFLKEIiIAiIgCIiA5GzTNG62WQDsDithJJyTkrREAREQBERAEREAREQBFMNmuzvUWvLhzNqptylYcTVcnCOP19Z9AWTmhNhmi9Nxsmr6Rt7rgOMlW3MYPoj6PaCo1e7p0dT27jbToyqbDEK1WW8XV2LZaq2t44PMQOeB7ApNT7KdoU7Q5ml6wA9BcWt+olXltj2y0WkqiTTmkqallroRuSyho5qnPYAOl3o6lQF32ha2utS6er1Rdd4/qxVLomD91pAXlOpWqLSSS4mUo04PJvM9GbZJtDiGTpqod+zIw/+ZeNddFattYJrtO3GJo4lwgLmj1tyF3LLtI1zaagTU2prjJgjLKiYzMPow/KvfZTtnotSyxWnUEcVDcnYayRp/RzH19B9CxqVK9NZ6Ka7hCFKerNoxdcC0kEEEdIK0WamstBaV1RCW3O1Qc+c7tTC0MlH7w6R35Cxx2pbK7rpAvrqUurrVn+FA8aP9ofelC9p1XlsYqW8oLPaiuURFMNAREQBERAEREAREQF58ly9YN0sEr+BxVQjPXwa/8A8v1q9FiFsovP5D17bK1z92Iy81LxwN13A+9ZeKixGno1dLeWdpLOGW48rWNpZe9MXC1vAJngc1uep2Mj61hlURPgqJIZAQ+NxaQRjiFnGsUdudlNl2iVwazdhrMVUXDh43yv/EHLdhtTW4M13kM0pEGREVuQAiIgJno7ZtqHVVq/KVqfQmAPLCJJi1wI9GF7X+BDWvbbP+JP9letyZb+Ka9VdhmfhlU3nIv2h0j2LIRVV1d1aNTRWwnUKFOpDNmJesNmmptLWj8qXKOmdTCRrHOhl3i0noJ4dH4hQxZoaztEV+0tcLTKBiphLWnsd0g+ogFYaVUElNUy00zd2SJ5Y8dhBwVJs7l14vS2o03FJU5athxIiKYRwiIgCIiAIiIAiIgCIiAIiIAiIgCIiALVpLSCDgjiFoiAnO0SIVVktF2h8dhiETndwyPv9igynWh6qC82Sp0vWvDXObvUzj05HH6vcohd7dU2uuko6pha9h6ccHDtCiWz0M6T2ryZ0GNU3cKniENcZpJ900smnxyzXE6iIilnPhERAEREAXqacslZfK9tNSsw3pkkI8Vg7SvS0npCuvT2zytdT0fTzjh8r0BWBX3Cy6NtTYIwOcx4kTcbzzjpPYFAubzRfN0tcvI6vBuTjrw9MvnzdBdr1OXcvv8AA7UEVp0jYzlwZGweM79aR33kqqNVX+qv1cZpfEhacRRA8Gj8Vx6jvlbe6wzVLyGA+JGDwaF5S9tLPmm5zecmY4/yi9OirW2joUI7Fv739giIpxywREQBEXf07a571fqG0UwJmq52QtwM43jjPqTYD2bloLUlv0FQ62qaRrbPWzc1E8O8cHjglvUDg4Ki6+hGutDUtw2K1ejaaJoENvDKYY6JIxlp9oXz5ljfFK+KRpY9ji1zT0gjpCi2txz6b3M21aeg0I3vjeHscWuacgg4IU60vrKOaH8k6iaJ6d/iiZwyW+h3o9KgaLbWowqrKRKw/ErjD6mnRe3anrTW5rtJfq/SD6FpuVqd4TQP8bDOJj/EKIKQ6V1VXWSRsTiZ6PPjQuPQPR2KQ3OwWbUlG+6afmZDOBvSwuOMd46u/oWiNWdF6NXWt/3LarYW2Jwdaw9Wa1ypvzg+1d21Feq1dCbBNeaz0zT6hswtngVRnc56pLXcDjiN0qq3AtcQekHCz85Jk8LdidhhfI1sshl3Gk8XYdxx7Vld1pUYaUSgowU5ZMx2/wCixtQ7bH/xp/sqKbS9imt9n1iZer9FQuo3TCEupp+cLSc4J4DA4Y9a+iR+Sohtg0zFq7ZxerFI0OfNTOdDkcWyN4tPtAUGniE3NKSWRIlbRSeW0+aaLfPFJBPJBK0tkjcWOB6iDghbFcEEIiIAiIgNWtLnBrRkk4AVyW3k27Sa6309ayO1RMnjbI1ktUQ4AjIBG7wKiewnTTdV7UrNbJm5pI5fCaokcBFH4zs9+APWvoRSTwVNJFUUkjJKeRgdG9nQ5p6CFAvLuVFpRRIoUVNNswqPJj2lDpdZP+MP9lVlr3Sd20VqOawXrmPDImte7mX77cOGRg4HUV9I5Fg1yuTnbXcfo8H2YWFndzrTcZGVajGEc0VEpbso0TW671fT2amJjg/hKqbqjjHSe/qCiSzA5IWm47Zs6ffnxjwm6zOLXEceaYd0D1kO+pSrqtzNNyW01UaenPItPTNhtmmrJT2i00zIKWBu6ABxJ/jO7SVFtt2q3aP2e19zgcG1cg5ilPZI7Iz6hk94Cnj+tY8ctCqkZYrDRtOI5aiR7h24Ax7z7VR20edrLS3k+q9Cm8jGOaSSaV8sr3Pke4uc4nJJPSVsRF0hVhbmOcx4exxa5pyCDggraiAyn5P+v3apsb7Pc5QbrQNHjHpni6nd46D6j1qyqyGKohkgnjbJE9pa9jhkOB6iFhTobUFTpjU9HeKZxBhf47f4zDwcD6ll3S6x0vV0kVSy/wBsYJWB4bJVMa5uRnBGeBVHfW7hPSjsZZW1ZSjlLsMcdtuz52k7t4fboybRVOywDjzLuth9HYq3WYOr63R+orBVWmsv9ocydhAJrIzuu6j09SxHulL4Dcaij52OXmZCzfjcHNdg9II6VYWdeVSGU9qItxTUJZx2M6yIimEcIiIAiIgCIiA3Rucx7XtOHNIIPpWWeyrWNDqnT0AjmxXU8bWVETj42RgZ9fasSl6WnL3ctP3aG52uodBURHPDocOsEdYKjXNuq0cu03UazpSzM1VTvKesvhNgoL5G3L6OUxPI/iP7fWB7VNdm2uLbrK1CaEtgrYwPCKYni09o7Qf/AH4r09b2ll80pcbY9oJmgcG/tYyPcqWk5UKy0tWssaiVWm8jDJFyVET4J5IJBh8bi1w9IOFxroyoCIiA9TSl2kseo6C6xkg08zXOx1tz4w9mVmbRVEdXRw1ULg6OWMPaQeBBGQVg8soOT1fHXbQMVJKSZrdIacn+MzpZ9Rx+6q3EqecFPcTLOeUnEsdYs7e7ELPr2eaJm7BXN59nZnod9aymVW8o6wm46OZdYo8zW+QFxA47h4H68KFY1dCqk9j1Em6hpU812GNSIivyqCIiAIi9HTdpqL7fqK0Uo/S1UzYwf4oJ4n1DJXjeWtjaetU6VbSbPqfVFXVmOSrqDFS0+7/CNHS7u6fYuHZ1pwat1fR2E1XgvhIf+l3d7d3WF3R6l7u227U8+pIdP204ttihbRQgdBe0eO7vzw9S38nfzuWfum+yetDnLmnPtybNqjHnFEsAcnNhPlQcfRv/AFLX/o4t/wB6D/wv/qV+hbwqb0+vv+RYejU9xhDtJ0x+Z+rqmw+F+F8w1jud3d3O80O6MntUbVk8pQY2t3L5qD7JqrZXtGTlTjJ9qK2okpNIKTbMtLfnlq+msHhfgnPte7ndzexutLuj1KMqzOTKM7Xbb81P9m5K0nGnKS7EKaTkkyejk1N/3qP/AAn/AKl0dRcnkWmx1tzGpTN4LC+Xc8GxvbozjOVkoF4e0EF2hr2GnBNFKAew7pVJTvqzkk2WEremlnkYGIiK/KwIiIDfBLJBMyaF7mSMcHNcDxBCtPS8Ue0O2yUlXQPfW0zc87EOJ9P9yqlZIci6NjjqCRzQXDmwMj2qHexXNOa2rYy2wrEJ2tRwaUoS6UXsf99z2oqC/bP7xb3vNOPCWN6gCH+ztUZqLbcKd5ZNRzsI6fEOPavoJc9P2a5jNbb4ZHHhvbuHe0cVTu3ywwaN0w2/2mnZLC2ZsUsMxJxvHgQelQaGIVm1FpPP3FnVs8IrJzjKVPuy0l7taZimQQcEYK5oaOrmxzNNM8E4BawkKZf4QeHGw0RPbn+5ccm0O4AYprbQQ+ndJPvVhztfsp/MiKxwpa3dt8Kbz+bPOtOir7XkE0/gzCflS8FLaHTOmtOgVF4qo6idvENkPAdzevvPBQ6v1jqCsBa+vdG09UQDPcvDnmlnfvzSPkd2uOVrlRr1dU5ZLu+5KpYjhVh61tQdSe+plkv+K1fEn+oNoZ3HU9kh3B0c88dHcFZmmuTk7U1gor/X6vmZUV8LZ3N8GD8bwz07yxwX0P2WHOzrT57aCL4VpuIq0gua1Z7d5CucTucUqOV1LSy2LYlwRSI5KlMenWM3/BD+0oVtl2FxbPtHuv8AHqF9eROyLmnU4Z8o9Od4rMpqprlheaF/02H3rRb3ladVJvUyHVowjBtIwuREV2QAiIgCvPka6WF52jyXuoi3qa0xF7SRkc67g37yqMWc/JL0t+b2yilrZo92qu7jVvyOO50MHs4/vKJe1ebpPe9RuoQ0pouALAXlMaV/NXavco4o9ylrj4XBgcMO6QPXlZ9BY/ctnSf5S0VRapp4sz2uXm5yBxML+sn0Ox/SVXYVdCrk9j1Eu4hpQz3GHKIivyuC3MkezO49zc9ODjK2ogCyXsWp5NHbGtluo2OduUl8l59o/WicC2Qf0SVjQru12D/0VdFH/tKf3FaK0VLRT3/RmyDazaM6YJY56eOeJ4fHI0PY4HgQeIK3FVTyVNW/nVsgtzZ5d+stg8Cmz04Z8g927gepWsVz1Sm6cnF9hZQakkz578qDSn5qbXbnFDFzdJXHwunwMDDukDuOVVyzN5cmkvyloeh1ZTx5mtU/NTkDiYZDjPqdj+ksMl0FrV5ykmVtWOjNoIiKQawiLfTxSTzxwRNLpJHBrWjrJOAEBcuybGjtjOrtePHN1te0Wm2OPA5cfHc3u4n9xZcbKfNnpvOeNtgP/gCxC5QczLBp7Sezmmdui10Yqq0DhvVEgz4w7QPiKy+2WDGzTTY/7Mp/gCpb3XBT3v5dhOt9UtEkMiwZ5XHnruPzEH2YWc0iwZ5XHnquPzEH2YWOG9a+B7ddAqNZ97EoWwbIdLMYAAbbE/HpcN4/WVgIs7eT1co7nsb07JG7JgpvBnjpwY3FvuAPrUvE1/lriarTpsnL+tUFyybY+o0jarmwEtpKpzH4/ljh8Kv1/Wo7r3TtLqvSdwsNWQ1lVEQ1+M7j+lrvUVU29RU6qkyZVjpRaPn2i9PU9juOnL5VWe6wGGqpnlrh1OHU4HrB6QV5i6ZPPWipCIi9AREQBERAEREAREQBERAEREAWoGSAOtaIgPaoKu96O1GJYjJSV1M7xmnocOw9oKye2Za4t+s7Rzkbmw3CFuKinJ4g/wAYdrT2+pQCy6dodpuy+jlJZFe7cw07Z8cXbvyWu9BHX2qooZb7orU+W87RXCkfgg8Mj7wVX1acLpOL1SX7+BKhKVHJ7Uz2dtVlNl2gV0bW4hqCJ4+5396hSuLWU0e1PTFPd7UxgvltjcKuk/XkZ05b2gHJ9ap5zXNcWuBa4HBBHEFSqEm4JS2raaaqWlmtjNERFuNYWRmy6tpNG2rTOnalgZWXwPq5nOOC0u4MHs3Rj0FUjoCyuv8Aq+3Wzd3o5JQ6Xh+oOLvq4etextM1LJW7S57lRyEQ0ErYaXdPQyPhw7zvH1qLXhzz5v3/AGN9KXNrTMsV1bvQw3S1VVuqBmKpidG7HUCMZHpXX0vc4rzp6iucRBbUQtecHhkjivSC5/XB8C11NGEl7oJrXeKy21Dd2WmmdE4ekHC6atjlLWE0Grob1FGBDcIgHkDhzjBg+0Y9hVTrpqNTnIKW8pqkNCTiERFsMArN2RRs0/Yb3rupYA6lhNNQbw6ZnjpHd9xVbU8T5544Y2lz5HBrR2kqyNrsjLDYbHoamIHgkIqa3H60z+3uC01fWyhv8jZDVnLcVtNI+aZ80ri573FznE8SSckqfcnfzuWfum+yeq+Vg8njzuWfum+yelfqpcGKXTXEy+C3hbAt4XMFuYjcpTzt3L5qD7JqrZWTylPO3cvmofs2qtl09v1UeCKir02FZnJl87tu+Zn+zcqzVmcmXzu235qf7NyXHVS4MUumjMMLxdd+Rd5+hS/CV7QXi69IGiby4kACilz/AESucpdNFrPoswKREXUlMEREAWSPIt/+4P8Au1jcskeRb06g/wC7UW96iRut+sRkkFU/Ky8ztVxH+WQfErYCqjlY+Zyr+lwfEqS166PEsKvQZhmiIulKkIiIAvobsq83Gn/oEXwr55L6G7KPNvp76BH8KrMT6CJVr0mSlqprlh+aF/02H3q5WqmuWH5oX/TYveq2166PElVug+BhciIulKsIiID29CWGfVGsbVYIAd6tqWROI/VbnLj6mgn1LKjSO0qNnKRqNG09QI7HBTC10sQd4jZYhxIHbnLf3VUPJyhhsFv1PtIrGjcstC6Kk3uh1RIMNHu9pVV2m81tv1HT31kz3VkNSKnfLuLnb28cn08faolSmq8pRfYsvezdGWgkz6bBebq+yU2pNLXOw1g/Q11M+AnHFuRwd6jg+pbdI3eC/wCmbdeaVwdFWU7JmkfyhleuFz+uEuBY9JHy/u9BU2u61dsrGFlTSTPglaepzSQfrC6qvDlkaU/Im038twRbtLeIhKSBw51viu9o3T7VR66elUVSCku0qpx0ZNBERbDEK8Nef5qOiv5zm9xVHq8Ne/5qWif5yn9xWmrtjx+jM4bGepyINWG06/qtNzvxT3aHLAT/AKVnEesjKzVK+XWlLzU6e1Lbr3SOLZqKoZM3HXg8R6xketfTXT10pr3YaC8Ucgkp6ynZPG4dYcAVWYjSymp7yXayzWizq62sdPqXSN2sFU3eir6V8B9BIOHd4OD6l8y7xb6m03artlYzcqKSZ8MrexzSQfcvqYVgxyy9Jiw7UTeKePdprxEJiQOHON4O+4r3DamUnA8uo5pSKPREVwQgrH5Oenor9tNo5azAobYx1fVOI4BkYzx9eFXCurRedFcnW+6mLebuGpKgW6iceDhC3O+4esO/orVWbUclteozgteZXG0q/wAmqNdXe+SPLhU1LizjnDAcNHsX0A2YcNm2nP5rp/swvm4vpFstOdm2mz/2ZB9mFX4ksoRSJFq85MkEiwZ5XHnquPzEH2YWc0iwZ5XHnquPzEH2YWjDetfA2XXQKjWRnI61pHTVNZoytlDW1DvCKPeP6+MOb6wAfUsc12bZXVVtuEFwopnQ1NPIJIpGni1w6Fb1qSqwcGQ6c3CSkj6Ov61wP6CoDsT2mW/X1gYyWVkN6pmAVVOTgu/ltHW0/Up8/oK5qpTlTk4yWTRawmpLNFabadmVv13a+eiLKa7wN/QVGPlfyXdoKw81HZLnp67zWq70klNVQnDmuHSOog9YPavoNIorr/RVg1nbfBLzRte9o/Q1DRiWInsPT6jwU21vXS9WWtGmtbqeuO0wSRWRtN2R6g0hI+qgjdcbZnInibksH8odSrdXUKkai0ovNFfKLi8mERFmYhERAEREAREQBERAEREAREQFt8mm/eBalqbLK7EVbHvM/bb/AHK1dqmgKHWVtL2bsF0haeYnx0/yHej3HisYNN3OWzX6iukJIdTTNfw6wDxHsyszbXVxV9up62neHxTxNkY4HpBGQqi+UqVVVYk+2yqQcJGHjHX3RepcjnaG4Uj/AG/iD9amV7tVv1/aZNR6dhjpr3C3euFvZ0SdsjB9yuTaloCg1jbXPaG090ib+gnx0/yXdo+sLGmN990XqY/wtFcKR+CD0H8QVKo1lcLSjqkjTUpuk8nrTPFe1zHFrgWuBwQepaKzrvbLdtDtU1+0/Cym1BA3er7e3gJx1yRj3qsyx7ZDG5pDwcFpGCD2KVCalxNEo6JZGyxjbFpO/wCsZm4kjhNLRkj/AEjuBI7vuVbPcXvLncSTkqydpT/yDofT+kY8MldF4ZWNHTvu6A70j8VWqwo6857/ACMqmrKO4yI5M1/FZp6rsUr8y0T9+PJP8G78Dn6lb4WJWxq/HT+v6Cd792nqHeDT9m67oJ7nbp9Sy1Cp7+loVc+xlhaz0qeXaiDbdLB+XdA1Jjj36ijxURYGTw6R7Fiis55omVED4JG7zJGFrh2g8CsNde2V+n9XXG1PGBFMdz0tPEH2FS8Nq5pwZovIZNSPCREVmQif7ELRBVanmvtwwLbY4DWTucOBcPkD28fUonqm71F+1BW3epOZKmUvx2DqHswp9qE/mfsfoLEwhly1BIKus/jNhHyW+s49hVXLTT9aTn7l++JsnqSiFYPJ387ln7pvsnqvlYPJ387ln7pvsnr2v1UuDFLpriZfBbwtgW8Lly3MRuUp527l81D9m1VsrJ5SnnbuXzUP2bVWy6e36qPBFPV6bCszky+d22/NT/ZuVZqzOTL53bb81P8AZuS46qXBil01xMwwvD2h+Ql8+gTfAV7gXh7Q/IS+fQJvgK5un0kW8tjMDERF1RShERAFkhyLPlag7o1jeskORb8vUHdGot71Ejdb9YjJMKp+Vl5nar6ZB8StgKp+Vn5nan6ZB8So7Xro8SfV6DMNERF0xVBERAF9DdlHm3099Aj+FfPJfQ3ZR5ttPfQI/hVZifQRKtekyUtVNcsTzQv+mw+9XK1Uzyw/NE76bF71W2vXR4kqt0HwML0RF0pVhagEnA6VopZsi06dU7RbPZnAmGScPnPZGzxnn2AryTUVmz1LN5E82mkaO2JaY0XHhlZdD+VK8AnOD8gH0dapdTrbrqMal2l3SqhP+KU7/BaZo6Gsj8UY9igq10YtR17XrMpvN6jMrkU6rF10FWaaqJM1NnmzGCTkwyZI9jg4exZABYEcl3VR0vtbt3OybtJcs0VR2Yf8k+pwBWe4VJf09Cq32PWTreelDLcU9yuNJjUWyuevhi36u0vFSzAyd3ocPZhYLL6i3GjguFuqaGqYHwVEbopGnra4YK+bO0TT8+ldbXewVDSHUdS+Npx0tzlp7iMFTcNq5wcH2Gi6jk9I8BERWZFCu/X3+apon+cpvcVSCu/X3+aroj+cZ/ctVXbHj9GZw2MpBZv8ifVpvezGWwVMm9U2Ofm2ZPEwvy5nsO83uAWECuHkj6s/Nna5SU08pZSXZho5RnhvHiw/0gPatd3S5yk0ZUZaM0zPYqlOWFpP84dlUtygi3quzyCobgEnc6Hj6wrrK6d2oae52ypt1WwSU9VE6KRp62uGD71Q0ajp1FLcWM4qUWt58tEXt68sNRpjWd20/UtIkoap8XEYy0HxT3EYPrXiLpk81mipOxbaOe4XCmoKZu/PUStijb2uccD3q2eUzW09tr7Bs8t0u9Saat0cUuD8qd7Q55Pp4j2ldTkx2aCq13NqS4sBt2naWSvmJ6N5oO6Paq91ZeKnUGprle6t29PXVL53n9o5x9y1P1qvDzZs2Q4nlr6QbKvNppv+bIPgC+b6+kGynzZ6b/myD4AoOKdCJvtNrJFIsGuVz567j8xB9mFnLIsGuVz567j8xB9mFHw3rXwNl10CokRFeEA71hu9ysV1hudpq5aWrhdvMkjOCP7llXsj252nU0cVr1GYrZd8BrZCcQ1B9H8Vx7CsRkWivbwrLKW02U6sqbzR9FnEOaHNIIPEEda4n9Sw/wBme2jUelOaoa57rra2nHNSu8dg/ku/FZLaD1/prWtHztnrm+ENGZKSQ7ssfp3ekj0jgqSvaVKOvat5YUq8Z6u0kMzGva5j2hzSMEEZBVSbSNimn9Q87W2YttFxOT4jf0Mh/lN6u8ewq3X9a4HrTSqzpPOLyNsqcZrKSzMG9ZaQv2krgaS80T4snxJW8Y5B2hy8BZ26gtFtvdvkoLpSRVVPIOLXjOPSCsbNreyCs062W72ESVlsb40sfTJAO30t9PUrm2vo1fVlqZArWzhrjrRUqIinkUIiIAiIgCIiAIiIAiIgCyZ5Od+/KuhzbZXZntknNd8buLT7x+6sZlYnJ/v/AORtdxUsjyKe4N5h46t7pae/PD1lRbynzlJ71rN1vPQqJmUag+1bQVDrC2GVoZBc4W/oZ+jP8l3o9xU4XXudIyut9RRyEhk0ZYSDgjI6QqGnOUJKUXk0Ws4qccnsMOWuvWj9S5HO0Vwo5Ovh/wC4Ks/T9q0/tHvVDfqcw0FfTStlu1GfkytbxL2j0kYPeujU+CatmqNIakkZS6ktz3Q0VwcMCoAPBkn3FbdOW2t0FoLUt5uMDqe51DvydSh3AjPynD6z+6Fd1J6S3S+/0K2McnviQnaTevy/rS5XFrt6IylkP7DeA/H1qOoimRSiskR283mzVjix7Xt4FpyFmHsyvg1Doq33Enel5oRzcf12jBP3+tYdq8uS/fsPr9PTPGCOfgBPX+sB9ShYhS06WluJFrPRnlvL4CoTlSWHmqu3aihjw2YGnncB+sOLT6xkfuq+woxtUsI1HoW5W4DMwj52E9j28R+HrVVa1ebqp/vIn16enBpGHilOy2wHUWs6Kje3NNG7nqgnoDG8Tn2KLuBa4tcCCDggq0tKj8z9kdx1E8BlwvbvBKPPSIh8pw78H2elX1WTUclteoqqaTevYRbarfhqHWlZVRcKWE8xTNHQ2NnAfioqh4nJRZxiopJGLebzYVg8njzuWfum+yeq+Vg8nfzu2fum+xesK/VS4MypdNcTL4LeFsC3hcuXBiLyk/O3cvmofs2qt1ZHKT87dy+ag+yaq3XT2/VR4IqKvTYVmcmXzu235qf7NyrNWZyZfO7bfmp/s3JcdVLgzyl01xMwwvC2h+Ql9+gTfAV7oXhbRPIO+/QJvgK5un0kW8tjMDURF1RShERAFkhyLfl6g7o1jesj+Rb8vUHdGot71Ejdb9YjJQKp+Vn5nan6ZB8StgKp+Vn5nan6ZB8So7Xro8SfW6DMNERF0xVBERAF9Ddk3m3079Aj+FfPJfQ3ZP5tdPfQIvhVZifQRKtekyUtVM8sTzRO+mxe9XM1Uzyw/NE76bF71W2vXR4kqt0HwML0RF0pVhXlycX27R2lNT7Tb1SyVFPTMbbqaJpwZHSEb+PVujPeqPjY6SRsbGlznEBoHSSVd23UN0hsr0Zs7hIbO6I3O4YPS92Q36y/2BR6/rZU9/l2mynqzluOj+emxMuc5+y+ue5xySbg/wDtLX89NiH/AO1dZ/8A2D/7apxFlzEd7+LHOPu+BckGuNi9PURzwbMa+OSN4e1wuDsgg5H6yzI2e6motYaRt+oLex0cFVHvCNxy5h6C0+lfNNZY8hzVfP2u66Qnf49O7wqnBPSx3BwHccH1qFfWy5rSWervzN1vVenkZNt6FiLy5dKeCaktWr6aECKvi8FqnNH+lZxaT3tOP3Fl03oVf8ofSg1fsou1vYzNVBH4VTcOPOM4gdHWMj1qus6vN1U+xkmtHTg0fPNFqQQcEYIWi6QrArv1/wD5quiP5xm9xVIK8Nf/AOaroj+cZvcVpq7Y8fozOGxlHrnt9VLQ10FZA4tlgkbIwg9BByFwItxgfTXZtqKHVehrTf4XB3hdM1z/AEPA8Ye3K98rGnkLatNXp+66PqJcyUMnhNMD1xv4OHqd8SyWK5q4p83UcS0pT0opmHHLl0p4DrC3atp48Q3OEQVBA/0sY4E97MD91Y5L6D8pfSY1bsmulNFGH1dI0VdP0Z3mcTjvGQsCtL2ipv2pLfZKRhdUVtSyBg9LjhXFjV06OvsIVxDKfEtePGi+TQ9+8WXDV1XgDr8Hj92SFSytflN3enl1rTaWtzh+TdOUjKGIDoLwBvn2/eqoUiivV0n26zXPbluC+kOyvzaab/myD4Avm8vpDsq82mm/5sg+AKBinQiSLXayQyLBnlceeq4/MQfZhZzSLBnlceeq4/MQfZhR8N618DZddAqNERXhACIiALnoKyqoKuOroqiWmqIzlkkTi1zT6CFwIgL92Z7e6iJ0Vu1izno+DW10bfGHpe3r71fltuFFdKGOut9VHU00rcskjcCCPV0FYDKY7NdoN60TcA+kkM9C8/p6R58V47R2H0quubCM05U9TJdK5cdUjMqRcEoBBBGQV5ukNS2zVdihu9ql3opBh7D8qNw6Wn0helJ1qlcZRlkyxi1JajHPbxs0ZbHSaksMG7SOOamnYOEZJ+UB1D0dSpdZ01kEVVTSU9RGJIpGlj2uGQQekFYfbUdN/mrrOstbMmnyJadx643dHs4j1K7sLl1FoS2orrqioPSRF0RFYEQIiIAiIgCIiAIiIAuaiqJaSriqoXFskTw9pHaCuFEBmlpG7R3zTVBdI3BwqIWudjqdjj7l6qpnkx37wi0VtglcS+ldz0Q/kO6fr94VzLmrilzdRxLmlPTgmY7covT01JrSivFExzRcg1hLeGJm8M59Ix7Cunt2ulQyKyaYmqnzy0FK19U5zsl0rgOnuHvV96qtNsuNNBU3JoLLfKKth7C0e4jpWJOsrtJfNT190kOefmcW9gb0DHowrOznzyjn/p/a+RCuI83nl2nkIiKyIYXvbPr47Tur7ddd4iOOUCbB6WHg78fUvBReSSksmep5PNGdEL2yxskYQWuAII6wuTAIIPEFQPYXfzfdn9Fzsm9U0X+Ky8ck7vyT624+tTxvSuYqQdObi+wuYSUoqS7TFPXmjKlm1yTT9HGQ2vqQ+HA4Bjjkn1cSt+3K600moKbTVtOLdYoG0sYB4F4A3j93eCr52istVihm1xOzNfQUj4abjwLndGfX9WViPUzSVNTLUTPL5JXl73E5JJOSVdWtR1kpPs8yurwVPNb/ACONERTiMFYPJ387tn7pvsXqvlYPJ387tn7pvsXrVX6qXBmdPpriZfBbwtgW8Lly4MRuUp527l81B9k1VsrI5SfnbuXzUH2TVW66e36qPBFRV6bCszkzed22/NTfZuVZqzOTL53bb81N9m5LjqpcGKXTRmGF4W0TyDvv0Cb4SvdC8LaLw0HffoE3wFc3T6aLaXRZgaiIuqKUIiIAsj+Rb8vUHdGscFkfyLfl6g7o1FveokbrfrEZKBVPys/M7U/TIPiVsBVPys/M7U/TIPiVHa9dHiT63QZhoiIumKoIiIAvobsn822nvoEfwr55L6G7J/Nvp76BH8KrMT6CJVr0mSlqpnlieaJ302L3q5mqmuWJ5o3fTYveq2166PElVug+BhciIulKsn/J+0x+dW1K00UjC6mgk8JqDjgGM48Vs2+ajGp9ql5r4379NFL4NT4ORzcfijHsz61ZOwWBujdjWrdodQ3dnqInUdETwJ7cd7iP6JWPssj5ZXyyHee9xc49pKjw9erKW7V9zZL1YJb9ZsREUg1hTrYPqv8AM7alZrtJLzdI6YU9Wc8Oaf4pJ7iQ71KCosZRUk4vtPU8nmj6mNILQRxC1cxsjHMeMtc3BB6wq+5PWq/zv2U2i4SyB9XBH4LUnOTzkYxk94wfWrDC5ecHCbi9qLaLUo5o+dG3XSztIbULxaQwtgMxnp/TG/xh71B1lly6NJ87bbTrGniyYX+B1JA/VPFhPryM9yxNXR21XnKSkVlWOjJoK79ff5q2iP5xn9ypBXZrz/NZ0V/OM3uXtXbHj9GeR2MpNERbjAsHk8as/M7a1ZbnLJuUc0vglXk8Oak8Uk9x3Xfur6JnjghfKxpLXBwOCDkL6K7AdWDWOyuzXN8nOVcUQpqrjx5xg3ST6SMH1qqxOnsmuBMtJ63EnU8bJonxSNDmPaWuB6wVh9ovRkOg9smtdSXWLdt+lqWWspSeh75Qeax2nBPD0hZhnpWOHLe1HBa9I0mm6Tm2VV4nE1W5gw50UWMB3e7H9FRLOUtJ0127TbXSy0n2GIt1rZ7lc6q4VTt6epmdLIe1ziSfeusiLoCuC+kOyrzZ6b/myD4Avm8vpBsq82em/wCbIPgCq8U6ESXa7WSKRYM8rjz1XH5iD7MLOaRYM8rjz1XH5iD7MKPhvWvgbLroFRovSsFhvF/qJKezW6euljbvPZC3JA7cL2v8G2vP91bn/Uq6cktrIOTImi798s11sdYKO70E9FUFoeI5mbpLT0HuXQWW08CIiAIiICwNh2tJtKasihmlP5MrntiqWE8GnPiv7x7llo8g8QcgrAxri1wc04IOQVmzoqqfW6OtNTISXvpIy4npzgD3qoxOmk4zRPs5vXE9N/SqF5VNvaJLLdWtAc4SU7z2gYc33u9qvp/SqW5VEjBp60REjfdVvcO3AYc+8KLYtqtHI33KTpsx7REXQlSEREAREQBERAEREAREQEs2SX46e15bqx792nlfzFRxwNx/DJ7jg+pZdLBoEggjpCy92WX1uodD26tL96ZkYhm45O+3gSfSeB9aqcSp7JrgTrOe2LPI283z8jaAqYmPxNXEU7MHHT0n2ArFhWvylb74fq6GzRSZht8Q3wDwMr+J9g3frVUKXY09Cis9r1mi5npVH3BERSzQEREBbXJnv3gGq6izyu/Q18WWjskbxH1ZHrWSTelYRafuU1ovdHcoHFr6eVsgI9B4rNG0V8FytNNcYHtMU8QkB6sEZVLiVLKanvLGznnFxfYU1ypr6WwW7T0T/lE1EwB6epv3qhFK9rN7/L2vbnWsk34WyczEf5LeHvyoorO2p83SUSHWnpzbCIi3moKweTv53bP3TfYvVfKwOTx53LP3TfZPWqv1UuDM6fTXEy/C3hbAt4XLlwYi8pPzt3P5uH7NqrdWRyk/O3c/m4fs2qt109v1UeCKir02FZnJl87tt+an+zcqzVmcmbzu235qb7NyXHVS4MUumjMMLwdovkFffoE3wFe8F4O0XyCvv0CX4Subp9NFtLoswOREXVFKEREAWR/It+XqDujWOCyP5Fv8JqDuj96i3vUSN1v1iMlAqn5WfmdqfpkHxK2Aqn5WfmdqfpsHvVHa9dEsKvQZhoiIumKkIiIAvobso822nvoEfwr55L6G7J/Ntp76BH8KrMT6tEq16TJS1U1yw/NE76bF71crVTXLD80T/psXvVba9dHiSq3QfAwuXLSU81XVRUtPGZJpniONg6XOJwB7VxK1+Sxpc6j2rUVRLHvUtqHhcmRw3hwYPbx9S6KpNQi5PsKyMdJ5E25S74tGbMNJbNqKQAsiE1Xu/rFo4k97yT6ljkrF5RupRqfa3eKiKTfpqOTwKA9W7HwJHoLt492FXS120HGms9r1/EzqvOQREW81hERAZJ8h3VfgmoLnpKokPN1sYqKdpPDfZ0/UVl4F80dm+o5tJ64tN/hcR4JUNdIO1mcOHsyvpRbqqKtoYKuBwfFNG2RjgcggjIVHiVLRqKS7SfayzjluPA2p6Yi1js9vOnpAN+qpXcyT+rKPGYfU4BfNmohlp6iSnmY6OWJ5Y9pGC1wOCCvqaFgPyrNJnS+1yvlhi3KS6f45DgYG875Y/pZPrW3DKu2DMbqOyRUyuvXZ/wDha0X/ADjN7lSiuvXY/wDha0Wf+0p/crGrtjx+jIsdjKUREW4wCyb5C+rTT3i66PqJfEqWCqpgT0PbwcB6ljIpJsx1JLpHXlov8bi1tLUtMuOuM8HD2ErTXp85TcTOnLQkmfS4r5/cqDVX507XLlJE/epaDFHB2Yb0n1uyVmntN1ZS6d2ZXPU7ZQ5jaMvgIPynPb4mO8kL5v1U0lTUy1Ezt6SV5e89pJyVXYZS1ym+BJup7EjjREVuQwvpDsr82mm/5sg+AL5vL6Q7LPNppv8AmyD4AqvFOhEl2u1khkWDPK489Vx+Yg+zCzmkWDPK489Vx+Yg+zCj4b1r4Gy66BA9nuq7jovVdHfrc7L4HYkjJ4Sxn5TD3hZ7aS1FbNVadpL5aZhLTVLN4DrYetruwg8CvnSrK2G7Ua3Z9eDFUc5UWWpcPCYAeLT/AB2+kfWp17a89HSj0kaKFXQeT2F8cqjQLtT6VZfrdCX3S1AktaOMsP6ze8Hxh+92rD1fRWxXm1ajs0NztVVFWUVQ3LXNORx6j2HtCxd5Q2yGpslbU6o07TOmtUri+phjbk05J4nHW309S0WNxo/5M9W77Gy5pZ+vHYUYiIrUhhERAclPE+eojgjBL5HBrR6Ss3dMULrZpq20Dhh0FMxj/QQBn61j7yd9A1F4vUeprjAWWyjfmHfH8NKOjH8kdvbw7VkrJ1qmxKqpSUF2FhZwaTkzgf0rGblKX9lz1jDaoHh8VsiLHEf6x2C72ANHtVsbX9otDpO3yUVJK2a8SsxHG055ofxndnoHrWLFXUTVVTJU1EjpJZXF73OOSSVnh9u0+cl7jG7qprQRxIiK2IIREQBERAEREAREQBERAFbewLWtFp+G50F1qGxUxZz8RcelwHEAelVIi11acasXGWwyhNwlpI71+uEt1vVbcpzmSpmdK7j2nK6KIs0stRjtCIi9AREQBXXoTaLTWzY5caGeqa250bXQ0kZ+U8OwGkegZPsVKItdWlGospGcJuDzRqSSck5JWiIthgEREAU22HXGitW02111xqY6amj53fkeeAzG4D6yoSixnFSi4vtPYvRaZmwNoOi/946H+mVuG0LRY6dSUH9NYSoq/wDhlPeyV6XLcTzb3c6C77TLhXWyqjqqZ8cQZLGcg4jaCoGiKwhFQiorsIsnpPMKwOT9dKCz7T6CuudVHS0zI5Q6SQ+KMxkDKr9EnFTi4vtEZaLTM5RtE0R/vNb/AOsXT1BrXQt3slba36qoI21cD4S8OyW7wxlYTIoCw2mnnmyV6XJ9hdTdmGzUOy7abCR80B967EOzPZSP4TaMx3c0BUaik8zP87+X2NPOR/Ki/Y9mux4Ab+vw4/tALn/wcbFeGdcH04mH4LHtEdGf538hzkfyoszbBpjZ/YrZRTaOv7rpUSyubO0yh240DgegKWck7Uth0/Nevy1dKeh55rOb512N7BVDovZUdKnzcnn3niqZT0kjPcbSdB/7023+sUW2p3nZ7rvSUmn59bUNG18zJedY7ePinowVhiijRw6EJKSk80bZXMpLJovOPZXssaf0u1KFw9EYXZj2X7Hw3x9pbSfQAqDRSeZn+d/L7GvnI/lRkLHsz2Jgjf2hF3b4wH3Lss2abC8Zdrxx7pwMfUscUWLoT/O/kOcj+VEy2vWbSti1THRaQuhuVuNKyR0xfvfpC52RnHYGrK/ZjtF0RR7P7HSVepbfBPDRxtkjdJgtcBxB4LB5Eq2yqxUZN6hCq4NtI+gw2naAx5V2z+t/uVVcqbWulL7sxdQWe+0VbUmridzcT8nA61ici008PhTmppvUZzuJSWWQWROwHUmmtB7I9RXyW60bb/VNf4PTFw5zxRhgx2bxysdkUurTVSOizTCTi80bpXullfI9xc97i5xPSSVtRFsMQiIgCIiALNTk17WNMnZVb7dqO+0lDX20mkLaiTdL428WOHaN0gd4KwrRaa9CNaOjIzp1HTeaPo+Nqmzof/eFp/rv7lRfLBvOhtW6RobhZdQW6sulBNgMiky50bun7isVEUelYwpTUk2bZ3EpppoK2tY3+0VXJy0nYoK6KS40tfNJNAD4zGkcCVUqKZKCk09xoTyCIiyPAiIgLJ1btbvGotk9m0FUQBsduLRJUb+TOxmdxpHo4exVsiLGMIxWSR623tCIiyPAs9NnG0rQlHs/sNJV6ptsNRDb4Y5I3ScWuDACDwWBaKPcW8a6Sk9hsp1XTeaPoi/ajs9I4autf9b/AHLDzlOXi2X3a1X3C0VsNZSPhhDZYjlpIYAVWKLChZwoSckzKpWlUWTCIilmklmznaBqPQtx8Is1WeYeczUshzFL3jqPpCyS0Xt90hfqdtNe960VThh4lG9E4npwR1LEFFHrWtOtrkte82060obDKXW2xvRusecuujbrR0dTJlxZBIJIHHuHyVUl82I6/tsjhHbI65gPB1PKDkdxVd01XVUzg6nqZonDoLHkY9i9aHWGq4RiLUt3YOxtZIPvWMKVamslLNd56505a2suBI7dsd2g1km4bE+m9M8jWj6iVZOjNg9Dbnsr9Y3KKVrDveDxu3WfvOOFSsmstWyDD9TXhw9NZIfvXm1d0uVW7eqq+qnd2ySucfrKSp156tJLggpU49mZl3eNoGhNMULaVt1pNyBu7HT0mH4A6hjgPaqi15t1rq6OSk0zTGijcMGplwZPUOgKlSSTkosKVjSg83rfeZTuZy1LUctVUT1VRJU1M0k00jt58j3Zc49pJXEiKaRwiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgNWguOGgk9gTdK5AQxuQeB6R2/3IKiYE7kjmAnOGHdGe4IDjLSOpaLla8POJCASfln71xnGeHQgNFqAT0BaxM33hucDrPYFySOa0DDRkjgD+qPvJ/59AHFhCCMZHT0elchqJy3dM0hbjGC44wkb28Q8eKekD3oDiRbpGljy04OOsda2oDVoLiGgEk8AAha4DJHA8MrdG0uPAEnoAA6StTkxbxAwTwOOPD/3QHGiIgC3FrgcEY71uGI2gn5Thx7v+fqWvPyj5DzGMY8Thnv7UBx7pxnC0XKJnOdmVxcT+sTkhaTFpf4uDw4kDgT6EBxrcWuDQ4tIB6DjpW1csriYmMzwBJA7wPwCA4lu5t+5v7jt3Gc49OFtXdMbX0Icc5ZBvD+tI+9AdJata5xw0EnBPBaLsW/+Hd8zL9m5AcBBBwVot8vyh+yPcFsQGu67GcHHatFzsxuMJIGAeno6+HrxhcT24ORxB6EAZG+Q4YxzjkDgM8Stq9Czfw0f0mL/AMy89AFqAT0BaDiVzFzYxu7gdgHr6+1AcRaR0+9C1wGSDjtW9s8zc7sj2gnOGnA+pbo3Mf4sh3OGMgcD34QHCi1OM8OhaIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiALVgBcAejK0RAck/BwAfvgNGD2ZGSPaSuNcpaHMGHDIHDsIXGQQcEEEdRQGiLcGnhnhlbT0oDlgBLZSBkBmTx6OISs4Vcw3Q3x3cAMAcehaQOa1+H53HcHY9/q6fUtZWPL/AJJLiMnrz6UBxLkpt3n2B7zGwnde4DJDTwJx18MrjXJEC1x3vE6snqQCY7xaS4uO7g5PZwH1ALjW+d/OSlwzjgBnpwBgfUFtaN5wAxxPWgORhaIiT0jo7z/yStsZHFrug+hbuddHK18TnMc3oc04IW6WpmqJWvqpppscMveSQPQSgOFzS1xaekHBWi5ahpBBcGgjxTgjpHD/AJ7eK4kByTkl5G8XAcATx4DgPqXGuV7+caOJ3sAEd3AfUuMgjGQRnoQGiLUAlayMLCAenGcdiA2rmw3cY6Rp3M4yDgngOH/PauFdib/IYfnH/CxAM0n+rm/rR/ZW9vOOpXjeLWth4cPlDnB95+pdRd9o/wAQcf8A+N//ALIDoLsW/wDh3fMy/ZuXXXYt/wDDu+Zl+zcgOKX5Q/ZHuC2LfL8ofsj3BbEBzO/yVp4dI7/1kBD4yMD04HQer2/89S3O/wAi9bf/ADrgacHKA79o4TxgjiKqLp/eXnr0bc5vhNO3HjOqIz6CASM/WvOQG6LBkaDjGR0rdUDEg4Y8Vp9oBWwcCCuWRpfu7oLieDf5SA4mjJAK7Qpoj0OqT/3H966pBBwRgrcxrs73RjiEBuqIhHzZa4ua9u8CRg9JH3LiW+Z284AHIaMD3+8lbEAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREBuY9zMgHgeBHUV2I6ljQ4FkrcnIEcu60eogrqogN7n5butaGjt6ytiIgC3tkIaWkBzew9S2IgO06paYdzE+9jHGbh7MLgkeXE4AY0nO6M4HtWxEAWrSQchaIgNXnecTgD0BaIiA5HyuczdIaBwzgdOBge9caIgNWuLXZacFc8NQxnSyRowAeak3c+k5BXXRAc0k5c9zmtOXY8Z53nD1rhPE5KIgC3vkLmNbgAN6MZ7B+C2IgC5xUvFMYN1mC3d3uOcb29j2rgRAFq1xacg4OCFoiA1e7ednAHoC0REBvMhMYjwMD+/8VsREByQzGNzXBrXFpyM5+5caIgC3xyFh4AEdYPQtiIDuMrGNHyJmYOWiObDW9wIJ+tcE03OdDGt7TxJce0k/cuJEAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAf/2Q==" alt="Lidy Williams Coaching" class="logo">
+            <h1>Co-Créateur d'Accords de Couple</h1>
+            <p class="subtitle">Version Enrichie - 11 Modèles Complets!</p>
+        </header>
+        <main class="main-content">
+            <div id="badgesContainer" class="badges-container" style="display: none;"></div>
+            
+            <div id="welcomeSection">
+                <div class="principles-box">
+                    <h3>🌸 Les 11 modèles de couples émancipés</h3>
+                    <ul>
+                        <li>Aucun modèle n'est supérieur à l'autre</li>
+                        <li>Choisissez consciemment celui qui vous correspond</li>
+                        <li>Vos accords sont vivants et évolutifs</li>
+                        <li><strong>NOUVEAU: Modèle 11 Personnalisé</strong> - Créez votre propre structure unique!</li>
+                    </ul>
+                </div>
+                
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <button class="btn btn-example" onclick="showVersionHistory()">📚 Historique</button>
+                    <button class="btn btn-danger" onclick="clearAllData()">🗑️ Effacer données</button>
+                </div>
+                
+                <!-- UN SEUL ACCORDÉON FAQ -->
+                <h3 style="text-align: center; color: var(--gold); margin-bottom: 25px; font-size: 1.8rem;">❓ Questions Fréquentes</h3>
+                
+                <div class="disclaimer-accordion faq-accordion">
+                    <div class="disclaimer-header" onclick="toggleDisclaimer(this)">
+                        <span>📖 Tout savoir sur les accords de couple (10 questions)</span>
+                        <span class="disclaimer-icon">▼</span>
+                    </div>
+                    <div class="disclaimer-content">
+                        <div class="faq-question">
+                            <h4>🤔 C'est quoi un "accord de couple"?</h4>
+                            <p>Un document que vous créez <strong>ENSEMBLE</strong> pour définir clairement vos attentes, limites et engagements mutuels.</p>
+                        </div>
+
+                        <div class="faq-question">
+                            <h4>💡 Comment choisir le bon modèle?</h4>
+                            <p><strong>Modèles 1-2:</strong> Couples monogames ou ouverts classiques</p>
+                            <p><strong>Modèles 3-5:</strong> Polyamour (hiérarchique, non-hiérarchique, anarchie)</p>
+                            <p><strong>Modèles 6-8:</strong> Situations spécifiques (asymétrique, libertin, distance)</p>
+                            <p><strong>Modèles 9-10:</strong> Transitions et expérimentations</p>
+                            <p><strong>Modèle 11:</strong> Créez votre propre modèle unique de A à Z!</p>
+                        </div>
+
+                        <div class="faq-question">
+                            <h4>📝 Dois-je tout remplir en une fois?</h4>
+                            <p><strong>NON!</strong> L'outil sauvegarde automatiquement. Prenez votre temps.</p>
+                        </div>
+
+                        <div class="faq-question">
+                            <h4>🔒 Mes données sont-elles sécurisées?</h4>
+                            <p><strong>100% LOCALES!</strong> Tout reste sur VOTRE appareil uniquement.</p>
+                        </div>
+
+                        <div class="faq-question">
+                            <h4>⏰ À quelle fréquence réviser?</h4>
+                            <p><strong>Minimum tous les 3-6 mois.</strong></p>
+                        </div>
+
+                        <div class="faq-question">
+                            <h4>✍️ Pourquoi être "ultra-spécifique"?</h4>
+                            <p><strong>La clarté protège votre amour!</strong> Objectif: 200+ caractères par réponse.</p>
+                        </div>
+
+                        <div class="faq-question">
+                            <h4>🤝 Mon partenaire refuse de créer un accord</h4>
+                            <p>Expliquez que ce n'est PAS un manque de confiance, mais un outil pour RENFORCER votre relation.</p>
+                        </div>
+
+                        <div class="faq-question">
+                            <h4>📄 Que faire avec mon accord une fois terminé?</h4>
+                            <p>Exportez-le en PDF, imprimez-le, signez-le ensemble, et relisez-le régulièrement.</p>
+                        </div>
+
+                        <div class="faq-question">
+                            <h4>🚨 Quand un accord N'est PAS approprié?</h4>
+                            <p style="color: var(--red);"><strong>Si vous vivez de la violence conjugale.</strong> Contactez SOS Violence conjugale: 1-800-363-9010</p>
+                        </div>
+
+                        <div class="faq-question">
+                            <h4>💬 J'ai besoin d'aide</h4>
+                            <p>Utilisez les icônes ℹ️ pour voir exemples. Besoin d'accompagnement? <a href="https://www.lidywilliams-coaching.com" target="_blank" style="color: var(--gold);">www.lidywilliams-coaching.com</a></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3>Choisissez votre modèle</h3>
+                <div class="templates-grid" id="templatesGrid"></div>
+            </div>
+            
+            <div id="formSection" class="form-section"></div>
+            
+            <div id="summarySection" class="summary-section">
+                <h2 style="color: var(--gold); margin-bottom: 30px;">Votre Accord de Couple</h2>
+                <div class="quality-score">
+                    <h3 style="border: none; margin: 0 0 15px 0; text-align: center;">🎯 Score de Qualité</h3>
+                    <div class="score-number" id="qualityScoreNum">0/100</div>
+                    <div class="score-details" id="scoreDetails"></div>
+                </div>
+                <div class="summary-content" id="summaryContent"></div>
+                <div class="button-group">
+                    <button class="btn btn-back" onclick="backToForm()">← Modifier</button>
+                    <button class="btn btn-secondary" onclick="exportPDF()">📄 Export PDF</button>
+                    <button class="btn btn-primary" onclick="saveVersion()">💾 Sauvegarder</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+<script>
+const templates = [
+    {
+        id: "monogamie",
+        name: "Modèle 1 : Monogamie consciente",
+        icon: "🌱",
+        description: "Exclusivité sexuelle ET émotionnelle, choisie en pleine conscience",
+        fields: [
+            { label: "Pourquoi avons-nous choisi la monogamie ?", tooltip: "Expliquez vos raisons POSITIVES de choisir la monogamie (pas juste par défaut). Qu'est-ce qui vous attire dans ce modèle ?", example: "Nous choisissons consciemment la monogamie..." },
+            { label: "Comment définissons-nous la fidélité ensemble ?", tooltip: "Soyez ULTRA-spécifiques ! Qu'est-ce qui est inclus/exclu dans votre définition de fidélité ? Où sont vos limites exactes ?", example: "Fidélité pour nous signifie..." },
+            { label: "Quels sont nos accords sur le flirt, les amitiés intimes et les ex ?", tooltip: "Clarifiez les ZONES GRISES : Qu'est-ce qui est acceptable concernant le flirt ? Les amitiés avec attirance ? Les contacts avec les ex ?", example: "FLIRT: acceptable si..." },
+            { label: "Comment maintenons-nous le désir et la passion vivants ?", tooltip: "Quelles sont vos STRATÉGIES CONCRÈTES pour garder le désir vivant ? Rituels ? Surprises ? Temps dédiés ?", example: "Date nights hebdomadaires..." },
+            { label: "Quels espaces d'autonomie gardons-nous individuellement ?", tooltip: "C'est CRUCIAL ! Comment préservez-vous votre individualité ? Quels espaces gardez-vous pour vous-même ?", example: "Chacun garde ses amis..." },
+            { label: "Comment gérons-nous les attirances pour d'autres personnes ?", tooltip: "L'attirance pour d'autres personnes est NORMALE et HUMAINE. Comment en parlez-vous ? Comment la gérez-vous ensemble ?", example: "On reconnaît que l'attirance..." },
+            { label: "À quelle fréquence faisons-nous le point sur notre couple ?", tooltip: "À quelle fréquence faites-vous le point ensemble ? Hebdomadaire ? Mensuel ? Décrivez votre rituel de connexion.", example: "Check-in léger dimanche soir..." },
+            { label: "Prochaine révision complète", type: "date" }
+        ]
+    },
+    {
+        id: "ouvert",
+        name: "Modèle 2 : Couple ouvert classique",
+        icon: "🔓",
+        description: "Relation principale émotionnellement exclusive + liberté sexuelle encadrée",
+        warning: "⚠️ Communication exceptionnelle requise",
+        fields: [
+            { label: "Qu'est-ce qui définit notre couple comme 'primaire' ?", tooltip: "Qu'est-ce qui définit votre statut de couple primaire ? La cohabitation ? Les finances partagées ? Les projets de vie ? Soyez précis.", example: "Nous sommes partenaires de VIE..." },
+            { label: "Quels sont nos accords précis : qui, où, quand, comment ?", tooltip: "Soyez ULTRA-PRÉCIS : QUI est autorisé ? OÙ (chez nous ? ailleurs ?) ? QUAND (fréquence, préavis) ? COMMENT (type de contact) ?", example: "QUI: Connexions sexuelles uniquement..." },
+            { label: "Quel niveau de détails partageons-nous sur nos aventures ?", tooltip: "Quel niveau de transparence ? Tout raconter ? Ne rien dire ? Juste les grandes lignes ? Avant ou après ?", example: "On partage AVANT et APRÈS..." },
+            { label: "Quel est notre protocole de protection sexuelle ?", tooltip: "Quelles protections utilisez-vous ? À quelle fréquence faites-vous des tests IST ? Quand partagez-vous les résultats ?", example: "Préservatifs OBLIGATOIRES..." },
+            { label: "Comment communiquons-nous avant, pendant et après ?", tooltip: "Décrivez votre PROCESSUS de communication : Combien de temps avant prévenez-vous ? Que dites-vous pendant ? Comment débrief après ?", example: "AVANT: Texto 3h minimum..." },
+            { label: "Comment gérons-nous la jalousie quand elle apparaît ?", tooltip: "La jalousie EXISTE et c'est normal ! Comment l'exprimez-vous ? Comment vous soutenez-vous mutuellement ? Quels outils utilisez-vous ?", example: "Jalousie = NORMALE..." },
+            { label: "Comment renforçons-nous notre lien de couple primaire ?", tooltip: "Comment maintenez-vous la connexion dans votre couple primaire ? Dates nights sacrées ? Rituels quotidiens ? Temps de qualité ?", example: "Date night SACRÉ chaque semaine..." },
+            { label: "À quelle fréquence révisons-nous nos accords ?", tooltip: "À quelle fréquence révisez-vous vos accords ? Minimum mensuel recommandé. Décrivez votre processus de révision.", example: "Révision COMPLÈTE tous les 3 mois..." },
+            { label: "Prochaine révision", type: "date" }
+        ]
+    },
+    {
+        id: "poly_hierarchique",
+        name: "Modèle 3 : Polyamour hiérarchique",
+        icon: "🌿",
+        description: "Plusieurs relations avec distinction primaires/secondaires",
+        warning: "⚠️ Éthique envers secondaires cruciale",
+        fields: [
+            { label: "Qui sont nos partenaires primaires et pourquoi ?", tooltip: "Comment définissez-vous votre statut de partenaires primaires ? Qu'est-ce qui vous différencie des partenaires secondaires ?", example: "Nous sommes primaires car..." },
+            { label: "Quels sont nos accords concernant les partenaires secondaires ?", tooltip: "Combien de partenaires secondaires maximum ? Combien de temps pouvez-vous leur consacrer ? Quels types de relations ?", example: "Secondaires = relations amoureuses..." },
+            { label: "Comment définissons-nous concrètement notre hiérarchie ?", tooltip: "Quels sont les PRIVILÈGES CONCRETS des partenaires primaires ? Temps garanti ? Veto ? Priorité décisionnelle ? Soyez explicites.", example: "Privilèges primaires: Temps garanti..." },
+            { label: "Comment gérons-nous le temps entre tous nos partenaires ?", tooltip: "Comment organisez-vous votre calendrier ? Utilisez-vous un outil partagé ? Comment équilibrez-vous le temps entre primaires et secondaires ?", example: "Calendrier Google partagé..." },
+            { label: "Quelles décisions nécessitent l'accord des partenaires primaires ?", tooltip: "Quelles décisions doivent être discutées AVANT avec les primaires ? Nouvelles relations ? Nuits passées ailleurs ? Voyages ? Finances ?", example: "Requiert discussion AVANT..." },
+            { label: "Comment traitons-nous nos partenaires secondaires avec éthique ?", tooltip: "C'est CRUCIAL ! Comment communiquez-vous honnêtement avec vos secondaires sur leur statut ? Comment prévenez-vous les blessures ?", example: "On communique clairement dès début..." },
+            { label: "Quel est notre protocole de communication entre partenaires ?", tooltip: "Quel style préférez-vous ? Kitchen table (tout le monde se connaît) ? Parallel (vies séparées) ? Garden party (rencontres occasionnelles) ?", example: "Entre primaires: quotidien..." },
+            { label: "À quelle fréquence révisons-nous nos accords ?", tooltip: "À quelle fréquence révisez-vous vos accords avec vos primaires ? Recommandé : tous les 2-3 mois minimum.", example: "Révision COMPLÈTE tous les 2-3 mois..." },
+            { label: "Prochaine révision", type: "date" }
+        ]
+    },
+    {
+        id: "poly_nonhierarchique",
+        name: "Modèle 4 : Polyamour non-hiérarchique",
+        icon: "🌳",
+        description: "Plusieurs relations SANS hiérarchie - égalité entre partenaires",
+        warning: "⚠️ Gestion TRÈS complexe",
+        fields: [
+            { label: "Pourquoi rejetons-nous la hiérarchie entre nos relations ?", tooltip: "Pourquoi avez-vous choisi de rejeter la hiérarchie ? Quelles valeurs défendez-vous ? En quoi l'égalité est-elle importante pour vous ?", example: "Nous rejetons hiérarchie car..." },
+            { label: "Comment chaque paire de partenaires crée-t-elle ses accords ?", tooltip: "Décrivez le PROCESSUS : Comment chaque paire de partenaires établit-elle ses propres règles ? Y a-t-il un cadre commun ?", example: "Chaque dyade discute..." },
+            { label: "Comment prenons-nous les décisions qui affectent plusieurs partenaires ?", tooltip: "Comment prenez-vous les décisions qui affectent plusieurs personnes ? Par consensus ? Vote ? Autonomie individuelle ? Décrivez votre processus.", example: "Décisions mineures: autonomie..." },
+            { label: "Comment résolvons-nous les conflits d'horaires et de besoins ?", tooltip: "Quand plusieurs partenaires ont des besoins contradictoires, comment résolvez-vous les conflits ? Quel est votre PROCESSUS de résolution ?", example: "Je regarde qui a exprimé EN PREMIER..." },
+            { label: "Comment tous nos partenaires communiquent-ils entre eux ?", tooltip: "Quel style adoptez-vous ? Kitchen table (tout le monde se connaît et interagit) ? Parallel (relations séparées) ? Autre ?", example: "Style: Kitchen table modéré..." },
+            { label: "Comment tolérons-nous l'ambiguïté et l'incertitude ?", tooltip: "Une HAUTE tolérance à l'incertitude est requise ! Comment gérez-vous l'ambiguïté ? Comment restez-vous à l'aise avec le flou ?", example: "On accepte incertitude..." },
+            { label: "À quelle fréquence faisons-nous le point ensemble ?", tooltip: "À quelle fréquence faites-vous le point ? Minimum mensuel recommandé vu la complexité. Décrivez vos rituels de check-in.", example: "Check-in MENSUEL minimum..." },
+            { label: "Prochaine révision", type: "date" }
+        ]
+    },
+    {
+        id: "anarchie",
+        name: "Modèle 5 : Anarchie relationnelle",
+        icon: "🔥",
+        description: "Rejet TOTAL catégories - chaque relation se définit organiquement",
+        warning: "⚠️ Conscience de soi exceptionnelle requise",
+        fields: [
+            { label: "Pourquoi rejetons-nous les étiquettes et les labels ?", tooltip: "Qu'est-ce qui vous pousse à rejeter les étiquettes traditionnelles ? Expliquez vos raisons profondes.", example: "Nous rejetons labels car..." },
+            { label: "Comment décrivons-nous nos relations sans étiquettes ?", tooltip: "Comment décrivez-vous votre relation SANS utiliser d'étiquettes ? Soyez descriptif plutôt que prescriptif.", example: "On décrit par ce qu'elles incluent..." },
+            { label: "Que signifie concrètement l'autonomie radicale pour nous ?", tooltip: "Que signifie concrètement l'autonomie radicale pour vous deux ? Donnez des exemples pratiques de votre quotidien.", example: "Autonomie radicale signifie..." },
+            { label: "Comment nos accords émergent-ils de façon organique ?", tooltip: "Décrivez le PROCESSUS concret que vous utilisez pour créer vos accords. Comment émergent-ils ? Qui initie ? Comment validez-vous ?", example: "Nos accords émergent de besoins réels..." },
+            { label: "Comment maintenons-nous une communication ultra-claire ?", tooltip: "Comment communiquez-vous au quotidien ? À quelle FRÉQUENCE ? Quels sont vos rituels d'échange ? Vos méthodes pour rester alignés ?", example: "Communication = FONDATION..." },
+            { label: "Comment naviguons-nous dans l'ambiguïté totale ?", tooltip: "Comment tolérez-vous l'incertitude et les zones grises ? Quelle est votre stratégie face à l'ambiguïté ? Donnez des exemples concrets.", example: "On accepte incertitude fondamentale..." },
+            { label: "Comment et quand révisons-nous nos accords ?", tooltip: "À quelle fréquence révisez-vous vos accords ? Est-ce un processus fluide et continu ou des moments planifiés ?", example: "Pas de révisions rigides..." },
+            { label: "Prochaine révision", type: "date" }
+        ]
+    },
+    {
+        id: "asymetrique",
+        name: "Modèle 6 : Relation asymétrique",
+        icon: "⚖️",
+        description: "Un partenaire a plus de liberté - ACCORD EXPLICITE",
+        warning: "🚨 Risque ÉLEVÉ manipulation",
+        fields: [
+            { label: "Pourquoi avons-nous choisi cette asymétrie ?", tooltip: "Expliquez les BESOINS RÉELS et DIFFÉRENTS qui justifient cette asymétrie. Ce n'est PAS un caprice mais une nécessité véritable. Détaillez.", example: "Asymétrie choisie car..." },
+            { label: "Qui a quelles libertés précisément ?", tooltip: "Soyez ULTRA-SPÉCIFIQUES : Qui a quelle liberté EXACTEMENT ? Quelles sont les limites précises de chaque partenaire ?", example: "Partenaire A peut..." },
+            { label: "À quelle fréquence faisons-nous le point ensemble ?", tooltip: "À quelle fréquence faites-vous le point ? Quotidiens ? Hebdomadaires ? Plus c'est déséquilibré, plus il faut communiquer !", example: "Check-ins QUOTIDIENS..." },
+            { label: "Comment le partenaire désavantagé peut-il rééquilibrer ?", tooltip: "C'est CRUCIAL ! Le partenaire avec moins de liberté a-t-il le droit ABSOLU de demander un rééquilibrage à tout moment ? Comment ça fonctionne ?", example: "Partenaire B a droit ABSOLU..." },
+            { label: "Quel accompagnement professionnel avons-nous ?", tooltip: "Un accompagnement professionnel est FORTEMENT RECOMMANDÉ pour ce type de relation. Consultez-vous un thérapeute ou coach ? À quelle fréquence ?", example: "Nous consultons thérapeute 1x/mois..." },
+            { label: "Comment vérifions-nous que notre relation reste saine ?", tooltip: "Listez les RED FLAGS (signes de manipulation) et GREEN FLAGS (signes de santé). Comment vérifiez-vous régulièrement que personne ne souffre ?", example: "GREEN FLAGS: B consent librement..." },
+            { label: "À quelle fréquence révisons-nous nos accords ?", tooltip: "Minimum MENSUEL obligatoire pour ce type de relation ! À quelle fréquence révisez-vous vos accords pour vous assurer que ça reste sain ?", example: "Révision COMPLÈTE chaque mois..." },
+            { label: "Prochaine révision", type: "date" }
+        ]
+    },
+    {
+        id: "libertin",
+        name: "Modèle 7 : Couple libertin/échangiste",
+        icon: "💫",
+        description: "Exploration sexuelle ENSEMBLE uniquement",
+        warning: "⚠️ Complicité exceptionnelle requise",
+        fields: [
+            { label: "Quels lieux et événements libertins fréquentons-nous ?", tooltip: "Quels clubs ? Soirées privées ? À quelle fréquence ? Avec qui ? Décrivez vos habitudes et préférences.", example: "Lieux OK: Clubs libertins..." },
+            { label: "Qu'est-ce qui est permis précisément dans nos explorations ?", tooltip: "Soyez ULTRA-PRÉCIS ! Quels actes sexuels ? Avec qui ? Dans quelles configurations ? Donnez tous les détails.", example: "PERMIS: Sexe avec autres couples..." },
+            { label: "Quelles sont nos limites absolues (ce qui N'est PAS permis) ?", tooltip: "Listez clairement tout ce qui est INTERDIT. Soyez explicites pour éviter les malentendus.", example: "INTERDIT: Sexe anal..." },
+            { label: "Quel système de signaux et safe words utilisons-nous ?", tooltip: "Comment communiquez-vous en temps réel pendant les événements ? Signaux visuels ? Mots de code ? Safe words ?", example: "SYSTÈME SIGNAUX: Vert/Jaune/Rouge..." },
+            { label: "Comment communiquons-nous avant, pendant et après les événements ?", tooltip: "Décrivez votre PROCESSUS COMPLET : Discussion avant ? Signaux pendant ? Débriefing après ? Timing de chaque étape ?", example: "AVANT: Discussion humeurs..." },
+            { label: "Quelles pratiques sexuelles sont réservées exclusivement à nous deux ?", tooltip: "Qu'est-ce qui reste INTIME entre vous ? Quels actes, positions ou moments gardez-vous uniquement pour votre couple ?", example: "Réservé NOUS: Sexe anal..." },
+            { label: "Comment débriefonons-nous après chaque événement ?", tooltip: "Quel est votre protocole de débriefing ? Quand le faites-vous ? Quel format ? Quelles questions posez-vous ?", example: "Débriefing léger soir même..." },
+            { label: "À quelle fréquence révisons-nous nos accords ?", tooltip: "Révisez-vous après chaque événement ? Mensuellement ? Comment adaptez-vous vos limites au fil du temps ?", example: "Révision après CHAQUE événement..." },
+            { label: "Prochaine révision", type: "date" }
+        ]
+    },
+    {
+        id: "distance",
+        name: "Modèle 8 : Relation à distance ouverte",
+        icon: "🌍",
+        description: "Couple séparé géographiquement avec ouverture pendant séparations",
+        warning: "⚠️ Distance + ouverture = DOUBLE défi",
+        fields: [
+            { label: "Comment définissons-nous notre connexion émotionnelle malgré la distance ?", tooltip: "Qui êtes-vous l'un pour l'autre ? Comment restez-vous connectés émotionnellement ? Qu'est-ce qui fait votre lien principal ?", example: "Nous sommes partenaires malgré distance..." },
+            { label: "Quelle liberté avons-nous pendant les périodes de séparation ?", tooltip: "Quels sont vos accords PRÉCIS pendant que vous êtes séparés ? Qui ? Quoi ? Comment ? Fréquence ? Soyez explicites.", example: "Pendant séparations: Connexions légères..." },
+            { label: "Quels accords appliquons-nous pendant nos visites ensemble ?", tooltip: "Fermez-vous votre relation temporairement pendant les visites ? Restez-vous ouverts ? Comment ça fonctionne concrètement ?", example: "Pendant visites: On ferme relation..." },
+            { label: "À quelle fréquence communiquons-nous à distance ?", tooltip: "Communication quotidienne ? Hebdomadaire ? Par quels moyens (appels, textos, vidéo) ? Décrivez vos rituels.", example: "Communication QUOTIDIENNE minimum..." },
+            { label: "Comment gérons-nous la jalousie amplifiée par la distance ?", tooltip: "Distance + ouverture amplifie la jalousie. Comment la gérez-vous ? Quels outils utilisez-vous ? Comment vous rassurez-vous mutuellement ?", example: "On reconnaît jalousie amplifiée..." },
+            { label: "Maintenons-nous une hiérarchie relationnelle malgré la distance ?", tooltip: "Restez-vous partenaires primaires ? Comment maintenez-vous cette priorité à distance ? Qu'est-ce qui vous distingue des autres ?", example: "OUI, nous restons primaires..." },
+            { label: "À quelle fréquence nous voyons-nous physiquement ?", tooltip: "Combien de visites par mois/an ? Quelle durée ? Qui voyage ? Comment planifiez-vous vos retrouvailles ?", example: "Visites MINIMUM 1x/2 mois..." },
+            { label: "À quelle fréquence révisons-nous nos accords ?", tooltip: "Recommandé tous les 2 mois vu la complexité distance + ouverture. Comment faites-vous vos révisions ? En personne ? À distance ?", example: "Révision COMPLÈTE tous les 2 mois..." },
+            { label: "Prochaine révision", type: "date" }
+        ]
+    },
+    {
+        id: "experimental",
+        name: "Modèle 9 : Accord temporaire / Expérimental",
+        icon: "🧪",
+        description: "Période d'essai LIMITÉE pour tester nouveau modèle",
+        warning: "📅 Durée MAX 3-6 mois",
+        fields: [
+            { label: "Quel nouveau modèle relationnel testons-nous exactement ?", tooltip: "Décrivez précisément quel modèle vous expérimentez. Passage de la monogamie à l'ouverture ? Test du polyamour ? Autre ?", example: "Nous testons: Passage de monogamie..." },
+            { label: "Quelle est la durée PRÉCISE de cette période d'expérimentation ?", tooltip: "Durée recommandée : 3-6 mois maximum. Fixez des dates EXACTES de début et de fin. Pas d'expérimentation indéfinie !", example: "Durée: 4 MOIS du XX au XX..." },
+            { label: "Quels sont nos accords temporaires spécifiques pour cette expérience ?", tooltip: "Vos règles d'expérimentation devraient être PLUS CONSERVATRICES au début. Quelles limites vous donnez-vous ?", example: "Pendant expérimentation: Max 1 partenaire..." },
+            { label: "À quelle fréquence faisons-nous le point ensemble ?", tooltip: "Pendant l'expérimentation, les check-ins doivent être ULTRA-FRÉQUENTS. Après chaque nouvelle expérience ? Hebdomadaires ? Quotidiens ?", example: "Check-ins après CHAQUE rencontre..." },
+            { label: "Comment définirons-nous si l'expérience est un succès ou un échec ?", tooltip: "Quels sont vos CRITÈRES D'ÉVALUATION ? Comment saurez-vous si ça fonctionne ou non ? Soyez concrets et mesurables.", example: "SUCCÈS: Couple plus solide..." },
+            { label: "Comment l'un de nous peut-il arrêter l'expérience sans jugement ?", tooltip: "C'est CRUCIAL ! N'importe qui peut dire STOP à tout moment SANS justification ni culpabilité. Comment l'exercez-vous ?", example: "N'importe qui peut dire STOP..." },
+            { label: "Date d'évaluation finale OBLIGATOIRE", type: "date", tooltip: "Fixez une date PRÉCISE de fin où vous évaluerez ensemble les résultats. Non négociable !" },
+            { label: "Quelles seront nos options après l'évaluation finale ?", tooltip: "3 options possibles : Continuer ce modèle / L'ajuster / Revenir à l'ancien modèle. Comment prendrez-vous cette décision ?", example: "Post-évaluation: Continuer/Ajuster/Arrêter..." }
+        ]
+    },
+    {
+        id: "transition",
+        name: "Modèle 10 : Couple en transition",
+        icon: "🌉",
+        description: "Dans l'incertitude, naviguant entre modèles ou vers séparation",
+        warning: "⏰ Date limite décision MAX 3-6 mois",
+        fields: [
+            { label: "De quel modèle relationnel venons-nous ?", tooltip: "Décrivez votre ancien modèle. Monogamie ? Couple ouvert ? Combien de temps y êtes-vous restés ?", example: "Nous venons de: Monogamie 5 ans..." },
+            { label: "Vers quel(s) modèle(s) pensons-nous aller ?", tooltip: "Quelles sont vos options ? Polyamour ? Séparation ? Autre chose ? Vous pouvez avoir plusieurs possibilités.", example: "Options: Poly hiérarchique OU séparation..." },
+            { label: "Quels sont nos accords flexibles pendant cette période de transition ?", tooltip: "Pendant la transition, quelles règles temporaires appliquez-vous ? Comment maintenez-vous la connexion sans vous enfermer ?", example: "Pendant transition: On garde connexion..." },
+            { label: "Comment nous soutenons-nous mutuellement dans cette incertitude ?", tooltip: "La transition est difficile. Comment faites-vous preuve d'empathie, de patience et de soutien mutuel ?", example: "On reconnaît transition difficile..." },
+            { label: "Quelle est notre date limite pour prendre une décision finale ?", type: "date", tooltip: "C'est CRUCIAL ! Maximum 6 mois de transition. Fixez une date PRÉCISE où vous devrez décider." },
+            { label: "Acceptons-nous la possibilité d'une séparation ?", tooltip: "Soyez RÉALISTES. La transition peut mener à la séparation. L'acceptez-vous comme issue possible ?", example: "Nous acceptons que transition PEUT..." },
+            { label: "À quelle fréquence faisons-nous le point pendant la transition ?", tooltip: "Minimum hebdomadaire recommandé pendant cette période. Comment structurez-vous vos check-ins ?", example: "Check-ins HEBDOMADAIRE..." },
+            { label: "Quel engagement prenons-nous pour la décision à la date limite ?", tooltip: "Que ferez-vous CONCRÈTEMENT à la date limite ? Comment prendrez-vous la décision finale ensemble ?", example: "À date limite, on DÉCIDE..." },
+            { label: "Prochaine révision", type: "date" }
+        ]
+    },
+    {
+        id: "custom",
+        name: "Modèle 11 : Modèle Personnalisé (Créez le vôtre!)",
+        icon: "🎨",
+        description: "Aucun modèle ne vous correspond? Créez votre propre structure relationnelle de A à Z",
+        warning: "⚠️ Pour couples avec vision claire et unique",
+        fields: [
+            { label: "Quel nom donnons-nous à notre modèle relationnel unique ?", tooltip: "Soyez créatifs ! Choisissez un nom qui reflète votre vision unique de l'amour et de la relation.", example: "Notre Constellation Unique, Le Duo Autonome..." },
+            { label: "Qu'est-ce qui rend notre modèle absolument unique ?", tooltip: "Décrivez en quoi votre modèle se différencie de tous les modèles standards. Qu'avez-vous créé de nouveau ?", example: "Notre modèle combine..." },
+            { label: "Quelles sont nos 3 à 5 valeurs fondamentales non négociables ?", tooltip: "Quels sont les PILIERS absolus de votre relation ? Les valeurs sur lesquelles vous ne transigez jamais ?", example: "1. Autonomie radicale 2. Transparence..." },
+            { label: "Comment décrivons-nous notre structure relationnelle (qui/quoi/comment) ?", tooltip: "Décrivez votre configuration complète : Qui fait partie de votre vie ? Quel type de connexions ? Comment fonctionnez-vous au quotidien ?", example: "Nous sommes partenaires de vie NON cohabitants..." },
+            { label: "Quels sont nos accords précis sur l'intimité physique ?", tooltip: "Soyez ULTRA-SPÉCIFIQUES : Qu'est-ce qui est permis/interdit physiquement ? Avec qui ? Dans quelles conditions ?", example: "Intimité: Exclusive entre nous ET..." },
+            { label: "Quels sont nos accords sur l'intimité émotionnelle ?", tooltip: "Les connexions émotionnelles profondes avec d'autres sont-elles OK ? Jusqu'où ? Quelles sont vos limites ?", example: "Intimité émotionnelle: Chacun peut avoir..." },
+            { label: "Comment communiquons-nous au quotidien (quand, comment, quoi partager) ?", tooltip: "Décrivez votre protocole complet de communication : fréquence, moyens, niveau de détails, rituels quotidiens/hebdomadaires.", example: "Communication: Check-in hebdo + textos quotidiens..." },
+            { label: "Comment gérons-nous notre temps et nos priorités ensemble ?", tooltip: "Combien de nuitées ensemble par semaine ? Comment organisez-vous votre calendrier ? Quels sont vos rituels de temps de qualité ?", example: "Temps: 3 nuits/semaine ensemble, resto mensuel..." },
+            { label: "Comment gérons-nous concrètement la jalousie et l'insécurité ?", tooltip: "Quelles stratégies CONCRÈTES utilisez-vous ? Comment vous soutenez-vous ? Quels outils avez-vous développés ?", example: "Jalousie: Discussion immédiate + réassurance..." },
+            { label: "Quelles sont nos limites avec les autres personnes (amis, famille, ex, partenaires) ?", tooltip: "Définissez clairement vos frontières avec l'entourage. Qui est OK ? Qui ne l'est pas ? Pourquoi ?", example: "Autres relations: Amis proches OK, ex interdits..." },
+            { label: "Quels sont nos engagements pratiques (finances, logement, projets de vie) ?", tooltip: "Aspects concrets du quotidien : Comment gérez-vous les finances ? Le logement ? Les projets à long terme ?", example: "Finances: Séparées sauf vacances communes..." },
+            { label: "À quelle fréquence révisons-nous notre accord personnalisé ?", tooltip: "Minimum trimestriel recommandé pour un modèle créé sur mesure. Comment structurez-vous vos révisions ?", example: "Révision COMPLÈTE tous les 3 mois..." },
+            { label: "Quelles sont vos clauses spéciales uniques qui n'existent nulle part ailleurs ?", tooltip: "Ajoutez ici ce qui compte UNIQUEMENT pour VOUS. Les règles qui n'appartiennent qu'à votre couple.", example: "Clause spéciale: Aucun veto mais discussion obligatoire..." },
+            { label: "Quels sont vos signaux d'alarme personnalisés qui nécessitent une discussion urgente ?", tooltip: "À quel moment devez-vous absolument vous parler en URGENCE ? Définissez vos déclencheurs.", example: "Signal alarme: Si jalousie dure 48h+..." },
+            { label: "Prochaine révision complète", type: "date" }
+        ]
+    }
+];
+
+const badges = {
+    'first_accord': { icon: '🏆', title: 'Premier Accord', desc: 'Bravo!' },
+    'complete_100': { icon: '💯', title: 'Accord 100%', desc: 'Tous les champs!' },
+    'quality_90': { icon: '⭐', title: 'Qualité Exceptionnelle', desc: 'Score > 90!' }
+};
+
+let currentTemplate = null;
+let autosaveTimer = null;
+
+function init() {
+    renderTemplates();
+    displayEarnedBadges();
+}
+
+function renderTemplates() {
+    const grid = document.getElementById("templatesGrid");
+    grid.innerHTML = templates.map(t => `
+        <div class="template-card" onclick="selectTemplate('${t.id}')">
+            <div class="template-number">${t.icon}</div>
+            <h4>${t.name}</h4>
+            <p>${t.description}</p>
+            ${t.warning ? `<p class="warning">${t.warning}</p>` : ''}
+        </div>
+    `).join('');
+}
+
+function selectTemplate(id) {
+    currentTemplate = id;
+    const template = templates.find(t => t.id === id);
+    if (!template) return;
+    
+    let formHTML = `<h2 style="color: var(--gold);">${template.icon} ${template.name}</h2>`;
+    if (template.warning) formHTML += `<div style="background: #fff3cd; padding: 15px; margin: 20px 0; border-radius: 8px;"><strong>${template.warning}</strong></div>`;
+    
+    formHTML += `<div class="progress-container"><div class="progress-bar" id="progressBar">0%</div></div>
+        <p class="progress-text" id="progressText">Commencez...</p>
+        <h3>Informations</h3>
+        <div class="form-group"><label>Partenaire A:</label><input type="text" name="partner_a" oninput="autosave()"></div>
+        <div class="form-group"><label>Partenaire B:</label><input type="text" name="partner_b" oninput="autosave()"></div>
+        <div class="form-group"><label>Date création:</label><input type="date" name="creation_date" value="${new Date().toISOString().split('T')[0]}" oninput="autosave()"></div>
+        <h3>Vos Accords</h3>
+        <div style="background: #e8f4f8; padding: 15px; margin-bottom: 20px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <p style="margin: 0;">💡 Soyez ULTRA-spécifiques (200+ caractères)</p>
+            <button class="btn btn-example" onclick="fillExamples()" style="margin: 0;">💡 Voir exemples</button>
+        </div>`;
+    
+    template.fields.forEach((field, i) => {
+        formHTML += `<div class="form-group"><label>${field.label}`;
+        if (field.tooltip) formHTML += ` <span class="tooltip">ℹ️<span class="tooltiptext">${field.tooltip}</span></span>`;
+        formHTML += `</label>`;
+        if (field.type === 'date') {
+            formHTML += `<input type="date" name="field_${i}" oninput="autosave()">`;
+        } else {
+            formHTML += `<textarea name="field_${i}" placeholder="Détaillez..." oninput="autosave(); updateCharCounter(this)"></textarea>
+                <span class="char-counter" id="counter_${i}">0 caractères</span>`;
+        }
+        formHTML += `</div>`;
+    });
+    
+    formHTML += `<div class="button-group">
+        <button class="btn btn-back" onclick="backToWelcome()">← Retour</button>
+        <button class="btn btn-primary" onclick="generateSummary()">Générer →</button>
+    </div>`;
+    
+    document.getElementById("formSection").innerHTML = formHTML;
+    loadDraft();
+    document.getElementById("welcomeSection").style.display = "none";
+    document.getElementById("formSection").classList.add("active");
+    window.scrollTo(0, 0);
+}
+
+function fillExamples() {
+    const template = templates.find(t => t.id === currentTemplate);
+    if (!template) return;
+    const hasContent = Array.from(document.querySelectorAll('#formSection textarea')).some(ta => ta.value.trim().length > 0);
+    if (hasContent && !confirm('⚠️ Remplacer contenu actuel?')) return;
+    
+    // Désactiver temporairement les badges pendant le remplissage
+    window.disableBadges = true;
+    
+    template.fields.forEach((field, i) => {
+        if (field.example && field.type !== 'date') {
+            const textarea = document.querySelector(`textarea[name="field_${i}"]`);
+            if (textarea) {
+                textarea.value = field.example;
+                updateCharCounter(textarea);
+            }
+        }
+    });
+    autosave();
+    updateProgress();
+    
+    // Réactiver les badges après un court délai
+    setTimeout(() => {
+        window.disableBadges = false;
+    }, 500);
+    
+    alert('✅ Exemples chargés! Vous pouvez maintenant les modifier selon vos besoins.');
+}
+
+function autosave() {
+    clearTimeout(autosaveTimer);
+    autosaveTimer = setTimeout(() => {
+        const data = gatherFormData();
+        localStorage.setItem('draft_' + currentTemplate, JSON.stringify({ data, lastSaved: new Date().toISOString() }));
+        showSaveIndicator();
+        updateProgress();
+    }, 1000);
+}
+
+function loadDraft() {
+    const draft = localStorage.getItem('draft_' + currentTemplate);
+    if (draft) {
+        const parsed = JSON.parse(draft);
+        for (let key in parsed.data) {
+            const input = document.querySelector(`[name="${key}"]`);
+            if (input) {
+                input.value = parsed.data[key];
+                if (input.tagName === 'TEXTAREA') updateCharCounter(input);
+            }
+        }
+        updateProgress();
+    }
+}
+
+function gatherFormData() {
+    const data = {};
+    document.querySelectorAll("#formSection input, #formSection textarea").forEach(input => {
+        data[input.name] = input.value;
+    });
+    return data;
+}
+
+function showSaveIndicator() {
+    const indicator = document.getElementById('saveIndicator');
+    indicator.classList.add('show');
+    setTimeout(() => indicator.classList.remove('show'), 2000);
+}
+
+function updateProgress() {
+    const textareas = document.querySelectorAll('#formSection textarea');
+    if (textareas.length === 0) return;
+    let filled = 0;
+    textareas.forEach(ta => { if (ta.value.trim().length > 0) filled++; });
+    const percent = Math.round((filled / textareas.length) * 100);
+    const bar = document.getElementById('progressBar');
+    const text = document.getElementById('progressText');
+    if (bar) { bar.style.width = percent + '%'; bar.textContent = percent + '%'; }
+    if (text) text.textContent = `${filled}/${textareas.length} complétées`;
+    if (percent === 100) unlockBadge('complete_100');
+}
+
+function updateCharCounter(textarea) {
+    const index = textarea.name.split('_')[1];
+    const counter = document.getElementById('counter_' + index);
+    if (!counter) return;
+    const len = textarea.value.length;
+    counter.textContent = len + ' caractères';
+    counter.className = 'char-counter';
+    if (len < 50) { counter.classList.add('bad'); counter.textContent += ' - Trop court'; }
+    else if (len < 200) { counter.classList.add('warning'); counter.textContent += ' - Bien'; }
+    else { counter.classList.add('good'); counter.textContent += ' ✓ Excellent!'; }
+}
+
+function generateSummary() {
+    const formData = gatherFormData();
+    const score = calculateQualityScore(formData);
+    let summaryHTML = '<div class="summary-content">';
+    summaryHTML += `<p style="text-align: center; font-size: 1.2em; color: var(--gold); margin-bottom: 30px;">✨ Créé le ${new Date().toLocaleDateString('fr-FR')} ✨</p>`;
+    const template = templates.find(t => t.id === currentTemplate);
+    for (let key in formData) {
+        if (formData[key]) {
+            let label = key;
+            if (key.startsWith('field_')) {
+                const index = parseInt(key.split('_')[1]);
+                label = template.fields[index].label;
+            } else {
+                const input = document.querySelector(`[name="${key}"]`);
+                label = input?.previousElementSibling?.textContent || key;
+            }
+            summaryHTML += `<div class="summary-item"><div class="summary-label">${label}</div><div>${formData[key]}</div></div>`;
+        }
+    }
+    summaryHTML += '</div>';
+    document.getElementById("summaryContent").innerHTML = summaryHTML;
+    document.getElementById("qualityScoreNum").textContent = score.score + '/100';
+    document.getElementById("scoreDetails").innerHTML = score.details.map(d => `<div class="score-item">${d}</div>`).join('');
+    if (score.score >= 90) unlockBadge('quality_90');
+    if (!localStorage.getItem('has_created')) {
+        localStorage.setItem('has_created', 'true');
+        unlockBadge('first_accord');
+    }
+    document.getElementById("formSection").classList.remove("active");
+    document.getElementById("summarySection").classList.add("active");
+    window.scrollTo(0, 0);
+}
+
+function calculateQualityScore(formData) {
+    let score = 0;
+    let details = [];
+    const fields = Object.keys(formData).filter(k => k.startsWith('field_'));
+    const filled = fields.filter(k => formData[k] && formData[k].length > 0).length;
+    const completion = (filled / fields.length) * 100;
+    score += completion * 0.4;
+    details.push(`✓ ${Math.round(completion)}% complété`);
+    let totalLength = 0, count = 0;
+    fields.forEach(k => { if (formData[k]) { totalLength += formData[k].length; count++; } });
+    const avgLength = count > 0 ? totalLength / count : 0;
+    if (avgLength > 200) { score += 40; details.push('✓ Très détaillé'); }
+    else if (avgLength > 100) { score += 20; details.push('○ Moyennement détaillé'); }
+    score += 20;
+    details.push('✓ Bonne structure');
+    return { score: Math.round(score), details };
+}
+
+function exportPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    doc.setFontSize(24);
+    doc.setTextColor(212, 175, 55);
+    doc.text('Notre Accord de Couple', 105, 20, { align: 'center' });
+    const template = templates.find(t => t.id === currentTemplate);
+    doc.setFontSize(12);
+    doc.setTextColor(139, 0, 0);
+    doc.text(template.name, 105, 30, { align: 'center' });
+    let y = 45;
+    doc.setFontSize(10);
+    doc.setTextColor(0, 0, 0);
+    document.querySelectorAll('.summary-item').forEach(item => {
+        const label = item.querySelector('.summary-label').textContent;
+        const value = item.querySelector('div:last-child').textContent;
+        doc.setFont(undefined, 'bold');
+        doc.text(label, 20, y);
+        y += 7;
+        doc.setFont(undefined, 'normal');
+        const lines = doc.splitTextToSize(value, 170);
+        doc.text(lines, 20, y);
+        y += (lines.length * 5) + 8;
+        if (y > 270) { doc.addPage(); y = 20; }
+    });
+    if (y > 240) { doc.addPage(); y = 20; }
+    y = 270;
+    doc.setFontSize(10);
+    doc.line(20, y, 85, y);
+    doc.text('Partenaire A', 20, y + 6);
+    doc.line(115, y, 180, y);
+    doc.text('Partenaire B', 115, y + 6);
+    doc.save(`accord-${new Date().toISOString().split('T')[0]}.pdf`);
+}
+
+function saveVersion() {
+    const versions = JSON.parse(localStorage.getItem('versions') || '[]');
+    versions.push({ date: new Date().toISOString(), data: gatherFormData(), templateId: currentTemplate });
+    localStorage.setItem('versions', JSON.stringify(versions));
+    alert('✓ Version sauvegardée!');
+}
+
+function showVersionHistory() {
+    const versions = JSON.parse(localStorage.getItem('versions') || '[]');
+    alert(versions.length === 0 ? 'Aucune version.' : `${versions.length} version(s) sauvegardée(s).`);
+}
+
+function unlockBadge(badgeId) {
+    // Ne pas débloquer de badge si désactivé (remplissage d'exemples)
+    if (window.disableBadges) return;
+    
+    const earned = JSON.parse(localStorage.getItem('badges') || '[]');
+    if (earned.includes(badgeId)) return;
+    earned.push(badgeId);
+    localStorage.setItem('badges', JSON.stringify(earned));
+    showBadgePopup(badges[badgeId]);
+    displayEarnedBadges();
+}
+
+function showBadgePopup(badge) {
+    document.getElementById('badgeIcon').textContent = badge.icon;
+    document.getElementById('badgeTitle').textContent = badge.title;
+    document.getElementById('badgeDesc').textContent = badge.desc;
+    document.getElementById('badgePopup').classList.add('show');
+}
+
+function closeBadgePopup() { document.getElementById('badgePopup').classList.remove('show'); }
+
+function displayEarnedBadges() {
+    const earned = JSON.parse(localStorage.getItem('badges') || '[]');
+    if (earned.length === 0) return;
+    const container = document.getElementById('badgesContainer');
+    container.style.display = 'flex';
+    container.innerHTML = earned.map(id => `<div class="badge">${badges[id].icon} ${badges[id].title}</div>`).join('');
+}
+
+function clearAllData() {
+    if (!confirm('⚠️ Effacer TOUTES données?')) return;
+    if (!confirm('IRRÉVERSIBLE!')) return;
+    localStorage.clear();
+    alert('✓ Effacé.');
+    location.reload();
+}
+
+function toggleDisclaimer(header) {
+    const content = header.nextElementSibling;
+    const icon = header.querySelector('.disclaimer-icon');
+    content.classList.toggle('open');
+    icon.classList.toggle('open');
+}
+
+function backToWelcome() {
+    if (confirm('Voulez-vous retourner à la sélection de modèle ? Vos modifications sont sauvegardées automatiquement.')) {
+        // Enlever la classe active des sections (le CSS gère display: none)
+        document.getElementById("formSection").classList.remove("active");
+        document.getElementById("summarySection").classList.remove("active");
+        
+        // Afficher la section de bienvenue
+        document.getElementById("welcomeSection").style.display = "block";
+        
+        // Scroll vers le haut
+        window.scrollTo({top: 0, behavior: 'smooth'});
+        
+        // Réinitialiser le template actuel
+        currentTemplate = null;
+    }
+}
+
+function backToForm() {
+    document.getElementById("summarySection").classList.remove("active");
+    document.getElementById("formSection").classList.add("active");
+    window.scrollTo(0, 0);
+}
+
+document.addEventListener("DOMContentLoaded", init);
+</script>
+
+    <div class="container" style="margin-top: 40px;">
+        <div class="disclaimer-accordion medical">
+            <div class="disclaimer-header" onclick="toggleDisclaimer(this)">
+                <span>⚕️ Avertissement Important - Cliquez pour lire</span>
+                <span class="disclaimer-icon">▼</span>
+            </div>
+            <div class="disclaimer-content">
+                <p><strong>Lidy Williams est coach en relations de couple, non thérapeute ou psychologue.</strong></p>
+                <p>Cet outil est conçu comme un support de réflexion et de communication pour les couples qui souhaitent co-créer leurs accords relationnels. Il ne constitue pas une thérapie, un traitement médical ou psychologique, ni un substitut à un accompagnement professionnel en santé mentale.</p>
+            </div>
+        </div>
+
+        <div class="disclaimer-accordion violence">
+            <div class="disclaimer-header" onclick="toggleDisclaimer(this)">
+                <span>🚨 Avertissement Violence Conjugale - Important</span>
+                <span class="disclaimer-icon">▼</span>
+            </div>
+            <div class="disclaimer-content">
+                <p><strong>Cet outil n'est pas conçu pour les situations de violence conjugale.</strong></p>
+                <div class="emergency-numbers">
+                    <h5>🆘 Ressources d'urgence au Québec:</h5>
+                    <ul>
+                        <li><strong>SOS Violence conjugale:</strong> 1-800-363-9010 (24/7)</li>
+                        <li><strong>Tel-Aide:</strong> 514-935-1101</li>
+                        <li><strong>Info-Santé:</strong> 811</li>
+                        <li><strong>Urgence:</strong> 911</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="disclaimer-accordion privacy">
+            <div class="disclaimer-header" onclick="toggleDisclaimer(this)">
+                <span>🔒 Protection de Vos Données (Loi 25)</span>
+                <span class="disclaimer-icon">▼</span>
+            </div>
+            <div class="disclaimer-content">
+                <p><strong>100% LOCAL</strong> - Vos données restent sur VOTRE appareil uniquement.</p>
+            </div>
+        </div>
+    </div>
+
+<footer style="background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%); color: #D4AF37; padding: 40px 20px; margin-top: 60px; text-align: center; border-radius: 15px 15px 0 0;">
+    <div style="max-width: 800px; margin: 0 auto;">
+        <div style="font-family: 'Great Vibes', cursive; font-size: 2em; margin-bottom: 10px;">Lidy Williams Coaching</div>
+        <div style="color: #FFFFFF; font-size: 1.1em; margin-bottom: 20px;">Créer son couple émancipé</div>
+        <a href="https://www.lidywilliams-coaching.com" style="color: #D4AF37; text-decoration: none; font-weight: 600;" target="_blank">www.lidywilliams-coaching.com</a>
+        
+        <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #D4AF37; font-size: 0.85em; color: #999; line-height: 1.8;">
+            <p>Facebook™, Instagram™, YouTube™ et TikTok™ sont des marques commerciales de Meta Platforms, Inc., Google LLC et ByteDance Ltd. respectivement.</p>
+            <p>Ces entreprises ne sont pas affiliées à Lidy Williams Coaching et n'ont pas examiné, approuvé ou endossé ce contenu.</p>
+            <p>Les résultats peuvent varier d'une personne à l'autre en fonction de nombreux facteurs individuels.</p>
+        </div>
+        
+        <div style="margin-top: 20px; font-size: 0.9em; color: #D4AF37;">
+            © 2025 Lidy Williams Coaching. Tous droits réservés.
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>
